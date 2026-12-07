@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Orbit · 페이지 나가기</title>
+  <link rel="stylesheet" href="site-confirm.css">
+  <script src="site-confirm.js" defer></script>
+</head>
+<body>
+  <section role="alertdialog" aria-modal="true" aria-labelledby="title" aria-describedby="description" class="site-confirm-card">
+    <img src="brand/icon-256.png" width="36" height="36" alt="">
+    <p id="host"></p>
+    <h1 id="title">이 페이지에서 나갈까요?</h1>
+    <p id="description">변경한 내용이 저장되지 않을 수 있습니다.</p>
+    <div class="site-confirm-actions"><button id="stay" aria-label="계속 작성" aria-keyshortcuts="Escape" autofocus>계속 작성 <kbd aria-hidden="true">Esc</kbd></button><button id="leave">나가기</button></div>
+  </section>
+</body>
+</html>

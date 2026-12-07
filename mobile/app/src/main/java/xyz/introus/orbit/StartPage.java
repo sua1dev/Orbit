@@ -69,6 +69,7 @@ final class StartPage {
     }
 
     View build() {
+        boolean focus = activity.preferences.getString("startLayout", "focus").equals("focus");
         ScrollView scroll = new ScrollView(activity);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
@@ -92,15 +93,29 @@ final class StartPage {
         brand.addView(name);
         inner.addView(brand);
 
-        TextView title = chrome.text("오늘의 궤도", 35, chrome.ink, true);
+        TextView title = chrome.text(focus ? "무엇을 살펴볼까요?" : "오늘의 궤도", focus ? 32 : 35, chrome.ink, !focus);
         title.setAccessibilityHeading(true);
-        title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        title.setTypeface(Typeface.create(focus ? "serif" : "sans-serif", focus ? Typeface.NORMAL : Typeface.BOLD));
         title.setLetterSpacing(-.067f);
-        chrome.addTop(inner, title, 14);
+        chrome.addTop(inner, title, focus ? 52 : 14);
         int heroHeight = activity.getResources().getConfiguration().screenHeightDp < 500 ? 180 : 237;
         LinearLayout.LayoutParams heroSize = new LinearLayout.LayoutParams(MATCH_PARENT, chrome.dp(heroHeight));
         heroSize.topMargin = chrome.dp(12);
-        inner.addView(hero(), heroSize);
+        if (!focus) inner.addView(hero(), heroSize);
+        else {
+            LinearLayout search = chrome.row();
+            search.setGravity(Gravity.CENTER_VERTICAL);
+            search.setPadding(chrome.dp(17), chrome.dp(20), chrome.dp(17), chrome.dp(20));
+            search.setBackground(chrome.actionSurface(chrome.soft, 23));
+            search.addView(chrome.glyph(OrbitIcon.Kind.SEARCH, chrome.accent, 21));
+            TextView hint = chrome.text("검색하거나 웹 주소 입력", 15, chrome.muted, false);
+            hint.setPadding(chrome.dp(12), 0, 0, 0);
+            search.addView(hint);
+            search.setContentDescription("검색하거나 웹 주소 입력");
+            search.setOnClickListener(view -> chrome.showSearch(true));
+            chrome.addTop(inner, search, 23);
+            chrome.addTop(inner, chrome.option(OrbitIcon.Kind.TABS, "열린 탭 찾기", chrome::showTabs), 8);
+        }
 
         LinearLayout shortcuts = chrome.row();
         String dialSize = activity.preferences.getString("dialSize", "medium");
@@ -108,7 +123,7 @@ final class StartPage {
         for (String[] entry : SHORTCUTS) {
             LinearLayout tile = chrome.column();
             tile.setGravity(Gravity.CENTER);
-            tile.setBackground(chrome.actionSurface(chrome.card, 16));
+            tile.setBackground(chrome.actionSurface(focus ? chrome.paper : chrome.card, 16));
             tile.setContentDescription(entry[0] + " 열기");
             tile.setOnClickListener(view -> activity.open(entry[1], false));
             ImageView icon = new ImageView(activity);
@@ -202,6 +217,7 @@ final class StartPage {
     }
 
     void refresh() {
+        if (wallpaper == null) return;
         String current = scene(activity);
         if (!current.equals(shownScene)) {
             wallpaper.setImageBitmap(current.equals("custom") ? activity.files.customImage() :

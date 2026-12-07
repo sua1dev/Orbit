@@ -273,6 +273,7 @@ function appearanceSettings() {
   updaters.push(() => { spaceColor.value = currentSpace()?.color || '#c8d8cb'; });
 
   const start = group('start', '새 탭 페이지', '서울 배경, 바로가기, 시계와 위젯을 설정합니다.', 'home');
+  select(start, 'startLayout', '시작 화면', [['focus', '집중 화면'], ['seoul', '서울 사진과 시계']]);
   const wallpaperChoices = [
     ['auto', '서울 자동', 'night'], ['day', '맑은 낮', 'day'], ['night', '서울 야경', 'night'],
     ['rain', '비 오는 창가', 'rain'], ['snow', '눈 오는 남산', 'snow'], ['solid', '단색', null],

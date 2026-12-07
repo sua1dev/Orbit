@@ -1,6 +1,8 @@
-# Orbit Mobile 0.2.0-alpha.3
+# Orbit Mobile 0.3.0-alpha.1
 
 Orbit의 Android용 개발 빌드입니다. Android 10(API 29) 이상에서 실행하며, 기기에 설치된 Android System WebView를 사용합니다.
+
+따뜻한 색상의 UI와 집중형 시작 화면을 추가했습니다. **설정 → 꾸미기 → 시작 화면**에서 집중 화면과 서울 사진·시계를 고릅니다.
 
 검색, 메뉴와 탭 화면을 열고 닫을 때 전환 효과를 표시합니다. **설정 → 꾸미기 → 화면 전환 애니메이션**에서 끌 수 있으며 Android의 애니메이션 끄기 설정도 따릅니다. 시작 화면에는 Google, 네이버, YouTube, Discord 바로가기가 있습니다.
 

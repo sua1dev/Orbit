@@ -150,17 +150,17 @@ final class BrowserChrome {
         dark = activity.privateMode() || mode.equals("dark") || ((mode.equals("system") || mode.equals("space")) &&
                 (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                         == Configuration.UI_MODE_NIGHT_YES);
-        paper = dark ? 0xff1c1923 : 0xfff8f5f2;
-        card = dark ? 0xff282333 : 0xfffffdfd;
-        ink = dark ? 0xfff8f1fb : 0xff251f2d;
-        muted = dark ? 0xffc5bacf : 0xff62586d;
-        line = dark ? 0xff3f364b : 0xffe6dde7;
+        paper = dark ? 0xff24231f : 0xfffcfaf5;
+        card = dark ? 0xff302e28 : 0xfffffdf8;
+        ink = dark ? 0xffeeeae2 : 0xff2c2b28;
+        muted = dark ? 0xffbbb5a8 : 0xff79756d;
+        line = dark ? 0xff464237 : 0xffe6e0d4;
         int custom = activity.preferences.getInt("accent", 0);
         if (mode.equals("space") && custom == 0) custom = activity.store.activeSpace().color;
-        accent = custom == 0 ? (dark ? 0xffc6b6ff : 0xff51419a) :
+        accent = custom == 0 ? (dark ? 0xffd6bc84 : 0xff776036) :
                 mix(custom, dark ? Color.WHITE : 0xff161128, dark ? .42f : .45f);
-        onAccent = dark ? 0xff18121e : Color.WHITE;
-        soft = dark ? 0xff36304a : 0xffeee8f6;
+        onAccent = dark ? 0xff24231f : Color.WHITE;
+        soft = dark ? 0xff47402f : 0xffeee3c8;
         root.setBackgroundColor(paper);
         content.setBackgroundColor(paper);
         controls.setBackgroundColor(paper);

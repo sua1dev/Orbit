@@ -14,49 +14,65 @@ async function openAppMenu(event){
   const heading=el('div','app-menu-brand');heading.append(el('span','orbit-mark'),el('strong','','Orbit'),el('span','version-pill',state.incognito?'시크릿':state.version));
   menu.append(heading);
   const direct=(name,payload={})=>async()=>{await closeOverlay();await send(name,payload);};
-  const items=[
-    ['새 탭','plus',async()=>{await closeOverlay();await newTab();},'Ctrl T','new-tab'],
+  const viewItems=[
+    ['분할 화면','split',direct('split'),'Ctrl Shift D','split'],
+    ['미니 플레이어','pip',direct('pip'),'','pip'],
+    ['PDF로 저장','save',direct('savePDF'),'Ctrl Shift P','pdf'],
     ['파일 열기','folder',direct('openLocalDocument'),'','open-file'],
+    ['사이드바 '+(state.sidebarCollapsed?'펼치기':'접기'),'sidebar',direct('toggleSidebar'),'Ctrl B','sidebar'],
+    ['꾸미기','sparkles',openAppearance,'','appearance'],
+    ['개발자 도구','code',direct('devTools'),'F12','developer'],
+  ];
+  const bookmarkItems=[
+    ['현재 탭 즐겨찾기 추가·제거','star',direct('favoriteTab',{id:state.activeTabId}),'Ctrl D','favorite-tab'],
+    ['즐겨찾기 관리','star',openFavorites,'','favorites'],
+    ['탭과 폴더','tabs',openTabLibrary,'','tabs'],
+    ['닫은 탭 보관함','archive',openArchives,'','archives'],
+  ];
+  const items=[
+    ['업데이트 확인','update',direct('checkUpdates'),'','updates'],
+    ['다른 브라우저에서 가져오기','import',direct('importBookmarks'),'','import'],
+    null,
+    ['새 탭','plus',async()=>{await closeOverlay();await newTab();},'Ctrl T','new-tab'],
     ['새 창','newWindow',direct('newWindow'),'Ctrl N','new-window'],
     ['새 시크릿 창','incognito',direct('newIncognitoWindow'),'Ctrl Shift N','incognito'],
     null,
     ['스페이스','spaces',openSpaces,'›','spaces'],
     ['탭 검색','search',openTabSearch,'Ctrl Shift A','tab-search'],
-    ['탭과 폴더','tabs',openTabLibrary,'›','tabs'],
-    ['현재 탭 즐겨찾기 추가·제거','star',direct('favoriteTab',{id:state.activeTabId}),'Ctrl D','favorite-tab'],
-    ['즐겨찾기','star',openFavorites,'›','favorites'],
-    ['닫은 탭 보관함','archive',openArchives,'›','archives'],
+    ['검색·방문 기록','clock',openHistory,'','history'],
+    ['다운로드','download',openDownloads,'Ctrl J','downloads'],
+    ['즐겨찾기와 탭','star',()=>draw(bookmarkItems,'즐겨찾기와 탭'),'›','bookmarks-menu'],
+    ['보기','sidebar',()=>draw(viewItems,'보기'),'›','view-menu'],
     null,
     ['확장 프로그램','extension',openExtensions,'›','extensions'],
-    ['개발자 도구','code',direct('devTools'),'F12','developer'],
     ['내 Orbit 카드','card',openProfileCard,'›','card'],
-    ['다른 브라우저에서 가져오기','import',direct('importBookmarks'),'북마크','import'],
     ['도움말과 단축키','help',openHelp,'›','help'],
-    ['버전 및 업데이트','update',direct('checkUpdates'),'','updates'],
-    ['검색·방문 기록','clock',openHistory,'','history'],
     ['비밀번호 관리자','lock',openPasswords,'','passwords'],
-    ['꾸미기','sparkles',openAppearance,'','appearance'],
     ['설정','settings',openSettings,'Ctrl ,','settings'],
     null,
-    ['분할 화면','split',direct('split'),'Ctrl Shift D','split'],
-    ['미니 플레이어','pip',direct('pip'),'','pip'],
     ['페이지에서 찾기','search',async()=>{await closeOverlay();openFind();},'Ctrl F','find'],
     ['인쇄','print',direct('print'),'Ctrl P','print'],
-    ['PDF로 저장','save',direct('savePDF'),'Ctrl Shift P','pdf'],
-    ['사이드바 '+(state.sidebarCollapsed?'펼치기':'접기'),'sidebar',direct('toggleSidebar'),'Ctrl B','sidebar'],
     ['창 닫기','close',direct('closeWindow'),'Alt F4','close']
   ];
-  for(const item of items)menu.append(item?menuRow(...item):el('div','menu-divider'));
+  const list=el('div','app-menu-list');menu.append(list);
+  function draw(entries,title){
+    list.replaceChildren();
+    if(title){list.append(menuRow('메인 메뉴','back',()=>draw(items),'','menu-back'),el('div','menu-section-title',title));}
+    for(const item of entries)list.append(item?menuRow(...item):el('div','menu-divider'));
+    menu.scrollTop=0;list.querySelector('[role="menuitem"]')?.focus();
+  }
+  draw(items);
   const footer=el('div','menu-zoom');footer.append(el('span','','페이지 크기'));
   footer.append(button('icon-button','페이지 축소','zoomOut',()=>send('zoom',{delta:-.1})));
   const reset=button('zoom-reset','페이지 크기 초기화',null,()=>send('zoom',{reset:true}));reset.id='menuZoomReset';reset.textContent=Math.round((state.zoomFactor||1)*100)+'%';
   footer.append(reset,button('icon-button','페이지 확대','zoomIn',()=>send('zoom',{delta:.1})));menu.append(footer);
   $('overlay').append(menu);
-  const controls=[...menu.querySelectorAll('[role="menuitem"]')];
   menu.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft'&&list.querySelector('[data-action="menu-back"]')){event.preventDefault();draw(items);return;}
     if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();
+    const controls=[...menu.querySelectorAll('[role="menuitem"]')];
     let index=controls.indexOf(document.activeElement);index=event.key==='Home'?0:event.key==='End'?controls.length-1:(index+(event.key==='ArrowDown'?1:-1)+controls.length)%controls.length;controls[index]?.focus();
-  });controls[0]?.focus();
+  });menu.querySelector('[role="menuitem"]')?.focus();
 }
 
 function renderFeatureUI(){

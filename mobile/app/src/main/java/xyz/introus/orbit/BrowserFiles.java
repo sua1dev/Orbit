@@ -31,12 +31,12 @@ final class BrowserFiles {
     private static final int PROFILE_LIMIT = 768 * 1024;
     private static final String JPEG = "data:image/jpeg;base64,";
     private static final String[] OPTIONS = {"theme", "density", "corners", "dialSize",
-            "toolbarPosition", "splitDirection", "tabStyle", "sidebar", "tabPosition", "clockStyle"};
+            "toolbarPosition", "splitDirection", "tabStyle", "sidebar", "tabPosition", "clockStyle", "startLayout"};
     private static final String[] TOGGLES = {"showShortcuts", "showClock", "showWeather", "showDashboard",
             "showTabClose", "showPasswordTool", "showFavoriteTool", "showPipTool", "showSplitTool",
             "showTabSearchTool", "focusNewTab", "animations", "showPresets"};
     private static final String[] VALUES = {"space/system/light/dark", "comfortable/compact", "soft/square/round",
-            "medium/small/large", "top/bottom", "auto/side/stacked", "cards/list", "left/right", "top/side", "gradient/plain"};
+            "medium/small/large", "top/bottom", "auto/side/stacked", "cards/list", "left/right", "top/side", "gradient/plain", "focus/seoul"};
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private final BrowserActivity activity;
     private final ActivityResultLauncher<String[]> reader;

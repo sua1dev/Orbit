@@ -1,6 +1,8 @@
 # Windows 기능의 Android 지원 현황
 
-대상은 Orbit Windows 1.4.9와 Orbit Mobile 0.2.0-alpha.3입니다.
+대상은 Orbit Windows 1.5.0과 Orbit Mobile 0.3.0-alpha.1입니다.
+
+집중형 시작 화면과 따뜻한 테마는 양쪽에 적용됩니다.
 
 ## Android에서 사용할 수 있는 기능
 

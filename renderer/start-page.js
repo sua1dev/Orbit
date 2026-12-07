@@ -38,10 +38,16 @@ function homePage(tab) {
   const date = el('span', 'start-date');
   const weather = el('span', 'start-weather');
   location.append(el('strong', '', '서울'), date, weather);
-  const heading = el('h1', 'home-title start-title', '새 탭');
+  const heading = el('h1', 'home-title start-title', '오늘은 무엇을 살펴볼까요?');
   const clock = createStartClock();
   const search = button('start-search', '주소 또는 검색어 입력', null, () => openPalette(tab?.id));
   search.append(icon('search'), el('span', '', '검색하거나 웹 주소를 입력하세요'), el('kbd', '', 'Ctrl L'));
+  const actions = el('div', 'start-actions');
+  const library = button('start-action', '탭과 그룹', 'tabs', openTabLibrary);
+  library.append(el('span', '', '탭과 그룹'));
+  const tabs = button('start-action', '열린 탭 찾기', 'search', openTabSearch);
+  tabs.append(el('span', '', '열린 탭 찾기'));
+  actions.append(tabs, library);
   const shortcuts = el('section', 'start-shortcuts');
   shortcuts.setAttribute('aria-label', '스피드 다이얼');
   const label = el('h2', 'start-dial-label', '스피드 다이얼');
@@ -63,7 +69,7 @@ function homePage(tab) {
   const empty = el('p', 'start-widget-subtitle', '방문한 사이트가 여기에 표시됩니다.');
   history.append(historyHead, historyItems, empty);
   dashboard.append(conditions, history);
-  content.append(location, heading, clock, search, shortcuts, dashboard);
+  content.append(location, heading, clock, search, actions, shortcuts, dashboard);
 
   const footer = el('footer', 'start-footer');
   const scene = el('span', 'start-scene');
@@ -83,6 +89,8 @@ function homePage(tab) {
 function updateHomeDials(page) {
   const prefs = state?.appearance || {};
   const parts = page.startParts;
+  page.dataset.layout = prefs.startLayout || 'focus';
+  page.querySelector('.start-actions').hidden = Boolean(state?.incognito) || prefs.startLayout === 'seoul';
   const favorites = state?.favorites || [];
   const presets = prefs.showPresets === false ? [] : presetDials;
   const favoriteURLs = new Set(favorites.map(entry => entry.url));
@@ -200,7 +208,7 @@ function renderStartEnvironment(page, now) {
   parts.photo.style.backgroundColor = prefs.backgroundColor || '#202842';
   parts.scrim.style.opacity = String((prefs.overlay ?? 35) / 100);
   page.dataset.scene = scene;
-  parts.heading.classList.toggle('start-title-hidden', prefs.showClock !== false);
+  parts.heading.classList.toggle('start-title-hidden', prefs.showClock !== false && prefs.startLayout === 'seoul');
   parts.clock.hidden = prefs.showClock === false;
   parts.clock.setDigits(clockText);
   parts.clock.dateTime = now.toISOString();

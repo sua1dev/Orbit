@@ -117,6 +117,8 @@ final class BrowserSettings {
         if (prefs.getBoolean("showPresets", true)) entry("꾸미기 프리셋", "라벤더, 미니멀, 시스템", this::presets);
         toggle("화면 전환 애니메이션", "animations", true);
         heading("시작 페이지");
+        option("시작 화면", "startLayout", "focus", new String[]{"focus", "seoul"},
+                new String[]{"집중 화면", "서울 사진과 시계"});
         backgrounds();
         entry("개인 사진 선택", "JPG 또는 PNG를 시작 페이지 배경으로 사용합니다.", activity.files::chooseImage);
         slider("배경 어둡기", "overlay", 35, 0, 85, "%");

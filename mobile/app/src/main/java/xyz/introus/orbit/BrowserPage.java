@@ -1,6 +1,8 @@
 package xyz.introus.orbit;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.view.ContextThemeWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.net.Uri;
@@ -10,6 +12,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SafeBrowsingResponse;
@@ -36,6 +39,7 @@ final class BrowserPage extends WebView {
     private final String mobileAgent;
     private boolean disposed;
     private long documentVersion;
+    private AlertDialog leaveDialog;
 
     @SuppressLint("SetJavaScriptEnabled") // The web engine has no JavaScript interface to native app code.
     BrowserPage(BrowserActivity activity, TabStore.Tab tab) {
@@ -158,6 +162,33 @@ final class BrowserPage extends WebView {
         });
 
         setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onJsBeforeUnload(WebView view, String url, String message, JsResult result) {
+                if (disposed || leaveDialog != null) { result.cancel(); return true; }
+                long document = documentVersion;
+                boolean[] resolved = {false};
+                int theme = (activity.chrome.paper >> 16 & 255) < 128
+                        ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert;
+                leaveDialog = new AlertDialog.Builder(new ContextThemeWrapper(activity, theme))
+                        .setTitle("이 페이지에서 나갈까요?")
+                        .setMessage(WebAddress.displayHost(url) + "\n변경한 내용이 저장되지 않을 수 있습니다.")
+                        .setNegativeButton("계속 작성", (dialog, which) -> {
+                            resolved[0] = true;
+                            result.cancel();
+                        })
+                        .setPositiveButton("나가기", (dialog, which) -> {
+                            resolved[0] = true;
+                            if (!disposed && documentVersion == document) result.confirm(); else result.cancel();
+                        }).create();
+                leaveDialog.setOnDismissListener(dialog -> {
+                    if (!resolved[0]) { resolved[0] = true; result.cancel(); }
+                    leaveDialog = null;
+                });
+                leaveDialog.show();
+                leaveDialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(activity.chrome.accent);
+                leaveDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(activity.chrome.muted);
+                return true;
+            }
+
             @Override public void onProgressChanged(WebView view, int value) {
                 if (disposed || error != null) return;
                 progress = value;
@@ -249,6 +280,7 @@ final class BrowserPage extends WebView {
 
     void dispose() {
         disposed = true;
+        if (leaveDialog != null) leaveDialog.dismiss();
         stopLoading();
         setWebViewClient(null);
         setWebChromeClient(null);

@@ -71,6 +71,21 @@ async function launch({ profile = profileDir, args = [] } = {}) {
   });
   ui = await app.firstWindow();
   ui.on('pageerror', error => runtimeErrors.push(error.message));
+  app.on('window', async page => {
+    if (page === ui) return;
+    try {
+      await page.waitForURL(/site-confirm\.html/, { timeout: 5000 });
+      await page.getByRole('alertdialog').waitFor();
+      const response = await app.evaluate(() => {
+        globalThis.__orbitReleaseDialogs.push({ kind: 'unload', custom: true });
+        return globalThis.__orbitReleaseUnloadResponse;
+      });
+      await page.getByRole('button', { name: response === 1 ? '나가기' : '계속 작성', exact: true }).click()
+        .catch(error => { if (!page.isClosed()) throw error; });
+    } catch (error) {
+      if (!page.isClosed() && /site-confirm\.html/.test(page.url())) runtimeErrors.push(error.message);
+    }
+  });
   await ui.waitForFunction(() => window.browser && document.querySelector('#workspaceSurface .pane'));
   await stubDialogs();
 }

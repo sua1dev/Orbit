@@ -1,7 +1,7 @@
 {
   "name": "orbit-browser",
   "productName": "Orbit",
-  "version": "1.4.9",
+  "version": "1.5.0",
   "description": "A Chromium-powered browser with spaces, vertical tabs and automatic picture in picture.",
   "main": "main.cjs",
   "private": true,
@@ -14,6 +14,7 @@
     "test:smoke": "node tests/smoke.cjs",
     "test:motion": "node tests/motion.cjs",
     "test:release": "node tests/release.cjs",
+    "test:settings": "node tests/settings-ui.cjs",
     "test:installer": "node tests/installer.cjs",
     "check": "node scripts/check.cjs",
     "dist": "node scripts/dist.cjs",

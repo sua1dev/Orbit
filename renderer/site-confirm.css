@@ -1,0 +1,19 @@
+:root { color-scheme: light; --paper: #fffdf8; --ink: #2c2b28; --muted: #79756d; --button: #eeeae2; --primary: #7b633a; --on-primary: #fff; font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #292629; --ink: #f2eef1; --muted: #c5bec3; --button: #3a3439; --primary: #f39eab; --on-primary: #291a22; }
+* { box-sizing: border-box; }
+body { display: grid; place-items: center; margin: 0; width: 100vw; height: 100vh; padding: 24px; background: #0007; color: var(--ink); }
+.site-confirm-card { width: min(430px, 100%); padding: 26px; border: 1px solid #81766835; border-radius: 14px; background: var(--paper); box-shadow: 0 18px 70px #0005; }
+.site-confirm-card img { display: block; margin-bottom: 15px; }
+#host { color: var(--muted); font-size: 11px; margin: 0 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+h1 { font-size: 19px; font-weight: 600; letter-spacing: -.04em; margin: 0; }
+#description { margin: 14px 0 28px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.site-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+button { font: inherit; font-size: 12px; padding: 11px 17px; border: 1px solid #8882; border-radius: 7px; background: var(--button); color: var(--ink); cursor: pointer; }
+button:hover { filter: brightness(1.08); }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+#leave { color: var(--on-primary); background: var(--primary); min-width: 90px; }
+kbd { font: inherit; opacity: .65; font-size: 10px; margin-left: 9px; padding: 2px 4px; border: 1px solid #8884; border-radius: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-confirm-card { animation: arrive .18s ease-out; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+}

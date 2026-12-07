@@ -14,6 +14,7 @@ const { createSeoulWeatherService } = require('./lib/seoul-weather.cjs');
 const { fileTypes, launchDocumentPath, openLocalDocument } = require('./lib/local-document.cjs');
 const { chromeMenuItems, item: chromeMenuItem } = require('./lib/chrome-menu.cjs');
 const { createSitePermissions } = require('./lib/site-permissions.cjs');
+const { askToLeave } = require('./lib/site-confirm.cjs');
 
 const { parseBookmarkHTML, parseChromiumBookmarks } = require('./lib/bookmarks.cjs');
 const { resolveExtensionDirectory } = require('./lib/extension-path.cjs');
@@ -589,6 +590,34 @@ function ensureView(tab, shouldLoad = true, popupOptions = {}) {
   bindShortcuts(wc);
   bindWebContextMenu(tab, view);
   wc.on('will-prevent-unload', event => {
+    const request = closeRequests.get(tab.id);
+    if (request) {
+      if (request.prompting) return;
+      request.prompting = true;
+      const prompt = new AbortController();
+      const destroyed = () => prompt.abort();
+      const navigated = () => prompt.abort();
+      wc.once('destroyed', destroyed);
+      wc.on('did-navigate', navigated);
+      askToLeave(win, { url: wc.getURL(), theme: state.appearance.theme,
+        color: state.spaces.find(space => space.id === tab.spaceId)?.color, signal: prompt.signal }).then(leave => {
+        if (closeRequests.get(tab.id) !== request) return;
+        if (leave && !wc.isDestroyed()) wc.close();
+        else {
+          retainedTabs.delete(tab.id);
+          closeRequests.delete(tab.id);
+          request.resolve(false);
+        }
+      }).catch(() => {
+        retainedTabs.delete(tab.id);
+        closeRequests.delete(tab.id);
+        request.resolve(false);
+      }).finally(() => {
+        wc.removeListener('destroyed', destroyed);
+        wc.removeListener('did-navigate', navigated);
+      });
+      return;
+    }
     const response = dialog.showMessageBoxSync(win, { type: 'question', title: '페이지에서 나갈까요?',
       message: '저장하지 않은 내용이 있을 수 있어요.', detail: '나가면 입력 중인 내용이 사라질 수 있습니다.',
       buttons: ['계속 작성', '나가기'], defaultId: 0, cancelId: 0, noLink: true });
