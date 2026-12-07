@@ -183,7 +183,10 @@ function assertNoExcludedPayloads() {
       assert.ok(extension);extensionID = extension.id;
       assert.equal(extension.name, 'Discord Custom RPC Signal');assert.equal(extension.version, '0.4.2');
       const records = JSON.parse(fs.readFileSync(sidecar, 'utf8'));
-      assert.equal(records.length, 1);assert.equal(records[0].directory, extensionDir);assert.equal(records[0].spaceId, personalSpace);
+      assert.equal(records.length, 1);assert.equal(records[0].spaceId, personalSpace);
+      assert.equal(path.dirname(records[0].directory), path.join(profileDir, 'managed-extensions'));
+      assert.notEqual(records[0].directory, extensionDir);
+      assert.equal(fs.readFileSync(path.join(records[0].directory, 'manifest.json'), 'utf8'), fs.readFileSync(path.join(extensionDir, 'manifest.json'), 'utf8'));
       const payload = await tabPayload('/page-a');
       assert.equal(payload.browser, 'orbit');assert.equal(payload.tabId, pageAID);assert.equal(payload.active, true);
       assert.equal(payload.title, 'RPC fixture /page-a');

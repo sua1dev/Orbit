@@ -1,6 +1,6 @@
 appId: com.orbitbrowser.desktop
-productName: Orbit
-executableName: Orbit
+productName: Yuwol
+executableName: Yuwol
 asar: true
 compression: normal
 forceCodeSigning: false

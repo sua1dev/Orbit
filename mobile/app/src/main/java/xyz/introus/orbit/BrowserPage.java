@@ -79,7 +79,7 @@ final class BrowserPage extends WebView {
         setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (WebAddress.normalize(request.getUrl().toString()) != null) return false;
-                if (request.isForMainFrame() && request.hasGesture()) activity.toast("Orbit에서 열 수 없는 링크예요.");
+                if (request.isForMainFrame() && request.hasGesture()) activity.toast("Yuwol에서 열 수 없는 링크예요.");
                 return true;
             }
 

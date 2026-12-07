@@ -87,7 +87,7 @@ final class StartPage {
         ImageView mark = new ImageView(activity);
         mark.setImageBitmap(chrome.image("orbit.png"));
         brand.addView(mark, new LinearLayout.LayoutParams(chrome.dp(32), chrome.dp(32)));
-        TextView name = chrome.text("Orbit", 23, chrome.ink, true);
+        TextView name = chrome.text("Yuwol", 23, chrome.ink, true);
         name.setLetterSpacing(-.045f);
         name.setPadding(chrome.dp(8), 0, 0, 0);
         brand.addView(name);

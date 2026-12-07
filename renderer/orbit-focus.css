@@ -108,12 +108,19 @@
 .settings-app .settings-item-copy { flex: 1; }
 .settings-app-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .settings-shortcut { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.app .app-menu { width: min(380px, calc(100vw - 28px)); padding: 10px 7px; border-radius: 14px; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(28px); }
+.app .app-menu { display: flex; flex-direction: column; width: min(304px, calc(100vw - 28px)); max-height: min(680px, calc(100dvh - 90px)); padding: 6px; border-radius: 12px; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(22px); overflow: hidden; }
+.app .app-menu-brand { flex-shrink: 0; padding: 8px 10px 10px; }
+.app .app-menu-brand strong { font-size: 14px; }
+.app .app-menu-brand .orbit-mark { width: 20px; height: 20px; }
+.app .app-menu-list { min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.app .app-menu .menu-zoom { flex-shrink: 0; padding: 7px 10px 2px; margin-top: 5px; border-color: var(--line); }
+.app .overlay:has(.app-menu) { background: #00000012; backdrop-filter: none; }
 .app.dark-chrome .app-menu { background: linear-gradient(145deg, color-mix(in srgb, var(--theme) 14%, #29272c) , #292929ed); }
-.app .app-menu .menu-row { height: 46px; padding-inline: 14px; gap: 15px; }
-.app .app-menu .menu-row-label { font-size: 13px; }
-.app .app-menu .menu-row kbd { font-size: 11px; opacity: .65; }
-.app .app-menu .menu-divider { margin: 7px 4px; background: var(--line); }
+.app .app-menu .menu-row { height: 34px; padding-inline: 10px; gap: 10px; border-radius: 6px; }
+.app .app-menu .menu-row > svg { width: 17px; height: 17px; }
+.app .app-menu .menu-row-label { font-size: 12px; }
+.app .app-menu .menu-row kbd { font-size: 10px; opacity: .65; white-space: nowrap; }
+.app .app-menu .menu-divider { margin: 5px 4px; background: var(--line); }
 .app .menu-back { color: var(--muted); }
 .app .menu-section-title { padding: 10px 14px; font-weight: 600; font-size: 14px; }
 @media (max-width: 1050px) {

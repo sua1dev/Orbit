@@ -1,4 +1,4 @@
-/* Original Orbit ribbon geometry, recoloured from the current space theme. */
+/* Original Yuwol crescent and guiding spark, recoloured from the space theme. */
 (() => {
   'use strict';
   function palette(color) {
@@ -11,7 +11,7 @@
   }
   function logo(color) {
     const p=palette(color);
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><defs><linearGradient id="r" x1="88" y1="47" x2="163" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="${p.light}"/><stop offset=".5" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></linearGradient><linearGradient id="f"><stop stop-color="${p.light}"/><stop offset="1" stop-color="${p.mid}"/></linearGradient></defs><path d="M168.7 69.1a72 72 0 1 0 30.2 46.4" stroke="url(#r)" stroke-width="39" stroke-linecap="round"/><path d="M198.9 115.5a71.9 71.9 0 0 0-10.5-25.7" stroke="${p.dark}" stroke-opacity=".18" stroke-width="39"/><path d="m188.9 92.5 10 23" stroke="url(#f)" stroke-width="39" stroke-linecap="round"/><path d="M150.1 59.5a72 72 0 0 1 18.6 9.6" stroke="${p.light}" stroke-width="39" stroke-linecap="round"/></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><defs><linearGradient id="moon" x1="63" y1="42" x2="205" y2="226" gradientUnits="userSpaceOnUse"><stop stop-color="${p.light}"/><stop offset=".55" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></linearGradient></defs><path d="M181 37C133 21 82 42 57 84C29 133 47 196 96 222C145 248 204 226 229 180C193 197 151 184 131 151C109 115 123 67 160 47C167 43 174 40 181 37Z" fill="url(#moon)"/><path d="M198 66C198 81 208 91 223 91C208 91 198 101 198 116C198 101 188 91 173 91C188 91 198 81 198 66Z" fill="${p.light}"/></svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   }
   function nextName(spaces) { const names=new Set(spaces.map(s=>s.name));let n=1;while(names.has(`궤도 - ${n}`))n++;return `궤도 - ${n}`; }

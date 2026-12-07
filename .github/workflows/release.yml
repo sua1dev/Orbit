@@ -78,7 +78,7 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
         run: |
-          $orbitInstaller = Get-Item -LiteralPath "../Orbit-release/Orbit-Setup-$env:ORBIT_VERSION-x64.exe"
+          $orbitInstaller = Get-Item -LiteralPath "../Orbit-release/Yuwol-Setup-$env:ORBIT_VERSION-x64.exe"
           $orbitSignature = Get-AuthenticodeSignature -LiteralPath $orbitInstaller.FullName
           if ($env:CSC_LINK -and $orbitSignature.Status -ne 'Valid') {
             throw "A signing certificate was supplied, but the installer signature is not valid."
@@ -89,11 +89,11 @@ jobs:
       - name: Save the installer and checksum
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: Orbit-Windows-${{ env.ORBIT_VERSION }}-x64
+          name: Yuwol-Windows-${{ env.ORBIT_VERSION }}-x64
           if-no-files-found: error
           retention-days: 30
           path: |
-            ../Orbit-release/Orbit-Setup-*-x64.exe
+            ../Orbit-release/Yuwol-Setup-*-x64.exe
             ../Orbit-release/SHA256SUMS.txt
 
       - name: Prepare a draft release for a version tag
@@ -102,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $orbitTag = $env:GITHUB_REF_NAME
-          $orbitAssets = @("../Orbit-release/Orbit-Setup-$env:ORBIT_VERSION-x64.exe", '../Orbit-release/SHA256SUMS.txt')
+          $orbitAssets = @("../Orbit-release/Yuwol-Setup-$env:ORBIT_VERSION-x64.exe", '../Orbit-release/SHA256SUMS.txt')
           $orbitNotes = Join-Path $env:RUNNER_TEMP 'orbit-release-notes.md'
           @"
           Windows x64 beta installer. Installation is per user and keeps browser data on uninstall.
@@ -116,6 +116,6 @@ jobs:
             if ($orbitExistingDraft -ne 'true') { throw 'The existing release is public; it will not be overwritten.' }
             gh release upload $orbitTag @orbitAssets --clobber
           } else {
-            gh release create $orbitTag @orbitAssets --draft --prerelease --verify-tag --title "Orbit $env:ORBIT_VERSION" --notes-file $orbitNotes
+            gh release create $orbitTag @orbitAssets --draft --prerelease --verify-tag --title "Yuwol $env:ORBIT_VERSION" --notes-file $orbitNotes
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

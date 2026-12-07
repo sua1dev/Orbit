@@ -10,8 +10,8 @@ function menuRow(label, symbol, handler, shortcut, action) {
 async function openAppMenu(event){
   const fromToolbar=event?.currentTarget===$('moreButton');
   if(!state)return;const epoch=await openOverlay('menu');if(epoch!==overlayEpoch||overlayKind!=='menu')return;
-  const menu=el('section',fromToolbar?'app-menu app-menu-right':'app-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','Orbit 메뉴');
-  const heading=el('div','app-menu-brand');heading.append(el('span','orbit-mark'),el('strong','','Orbit'),el('span','version-pill',state.incognito?'시크릿':state.version));
+  const menu=el('section',fromToolbar?'app-menu app-menu-right':'app-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','Yuwol 메뉴');
+  const heading=el('div','app-menu-brand');heading.append(el('span','orbit-mark'),el('strong','','Yuwol'),el('span','version-pill',state.incognito?'시크릿':state.version));
   menu.append(heading);
   const direct=(name,payload={})=>async()=>{await closeOverlay();await send(name,payload);};
   const viewItems=[
@@ -22,6 +22,13 @@ async function openAppMenu(event){
     ['사이드바 '+(state.sidebarCollapsed?'펼치기':'접기'),'sidebar',direct('toggleSidebar'),'Ctrl B','sidebar'],
     ['꾸미기','sparkles',openAppearance,'','appearance'],
     ['개발자 도구','code',direct('devTools'),'F12','developer'],
+    ['스페이스','spaces',openSpaces,'','spaces'],
+    ['탭 검색','search',openTabSearch,'Ctrl Shift A','tab-search'],
+  ];
+  const helpItems=[
+    ['도움말과 단축키','help',openHelp,'','help'],
+    ['내 Yuwol 카드','card',openProfileCard,'','card'],
+    ['비밀번호 관리자','lock',openPasswords,'','passwords'],
   ];
   const bookmarkItems=[
     ['현재 탭 즐겨찾기 추가·제거','star',direct('favoriteTab',{id:state.activeTabId}),'Ctrl D','favorite-tab'],
@@ -37,17 +44,13 @@ async function openAppMenu(event){
     ['새 창','newWindow',direct('newWindow'),'Ctrl N','new-window'],
     ['새 시크릿 창','incognito',direct('newIncognitoWindow'),'Ctrl Shift N','incognito'],
     null,
-    ['스페이스','spaces',openSpaces,'›','spaces'],
-    ['탭 검색','search',openTabSearch,'Ctrl Shift A','tab-search'],
     ['검색·방문 기록','clock',openHistory,'','history'],
     ['다운로드','download',openDownloads,'Ctrl J','downloads'],
-    ['즐겨찾기와 탭','star',()=>draw(bookmarkItems,'즐겨찾기와 탭'),'›','bookmarks-menu'],
-    ['보기','sidebar',()=>draw(viewItems,'보기'),'›','view-menu'],
+    ['즐겨찾기와 탭','star',()=>draw(bookmarkItems,'즐겨찾기와 탭','bookmarks-menu'),'›','bookmarks-menu'],
+    ['보기','sidebar',()=>draw(viewItems,'보기','view-menu'),'›','view-menu'],
     null,
     ['확장 프로그램','extension',openExtensions,'›','extensions'],
-    ['내 Orbit 카드','card',openProfileCard,'›','card'],
-    ['도움말과 단축키','help',openHelp,'›','help'],
-    ['비밀번호 관리자','lock',openPasswords,'','passwords'],
+    ['도움말과 도구','help',()=>draw(helpItems,'도움말과 도구','help-menu'),'›','help-menu'],
     ['설정','settings',openSettings,'Ctrl ,','settings'],
     null,
     ['페이지에서 찾기','search',async()=>{await closeOverlay();openFind();},'Ctrl F','find'],
@@ -55,11 +58,20 @@ async function openAppMenu(event){
     ['창 닫기','close',direct('closeWindow'),'Alt F4','close']
   ];
   const list=el('div','app-menu-list');menu.append(list);
-  function draw(entries,title){
+  let parentAction='';
+  function draw(entries,title,parent=''){
+    const returnTo=parentAction;parentAction=parent;
     list.replaceChildren();
     if(title){list.append(menuRow('메인 메뉴','back',()=>draw(items),'','menu-back'),el('div','menu-section-title',title));}
-    for(const item of entries)list.append(item?menuRow(...item):el('div','menu-divider'));
-    menu.scrollTop=0;list.querySelector('[role="menuitem"]')?.focus();
+    for(const item of entries){
+      const row=item?menuRow(...item):el('div','menu-divider');
+      if(item?.[4]?.endsWith('-menu'))row.setAttribute('aria-haspopup','menu');
+      if(!item)row.setAttribute('role','separator');list.append(row);
+    }
+    list.scrollTop=0;
+    (returnTo&&!title?list.querySelector('[data-action="'+returnTo+'"]'):null)?.focus();
+    if(!list.contains(document.activeElement))list.querySelector('[role="menuitem"]')?.focus();
+    if(!motionQuery.matches&&menu.isConnected)list.animate([{opacity:0,transform:'translateX(4px)'},{opacity:1,transform:'none'}],{duration:140,easing:motionEase});
   }
   draw(items);
   const footer=el('div','menu-zoom');footer.append(el('span','','페이지 크기'));
@@ -68,6 +80,7 @@ async function openAppMenu(event){
   footer.append(reset,button('icon-button','페이지 확대','zoomIn',()=>send('zoom',{delta:.1})));menu.append(footer);
   $('overlay').append(menu);
   menu.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'&&document.activeElement?.getAttribute('aria-haspopup')==='menu'){event.preventDefault();document.activeElement.click();return;}
     if(event.key==='ArrowLeft'&&list.querySelector('[data-action="menu-back"]')){event.preventDefault();draw(items);return;}
     if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();
     const controls=[...menu.querySelectorAll('[role="menuitem"]')];
@@ -78,7 +91,7 @@ async function openAppMenu(event){
 function renderFeatureUI(){
   $('app').classList.toggle('incognito-mode',!!state.incognito);
   const tab=activeTab(),favorite=(state.favorites||[]).some(item=>item.url===tab?.url);
-  document.title=state.incognito?'Orbit — 시크릿':isHome(tab)?'Orbit':(tab.title||siteName(tab.url))+' — Orbit';
+  document.title=state.incognito?'Yuwol — 시크릿':isHome(tab)?'Yuwol':(tab.title||siteName(tab.url))+' — Yuwol';
   $('favoriteButton').disabled=isHome(tab);$('favoriteButton').classList.toggle('active',favorite);
   $('favoriteButton').setAttribute('aria-label',favorite?'즐겨찾기에서 제거':'즐겨찾기에 추가');
   replaceIcon($('favoriteButton'),'star');$('favoriteButton').setAttribute('aria-pressed',String(favorite));
@@ -86,6 +99,7 @@ function renderFeatureUI(){
   if($('findCount'))$('findCount').textContent=(state.findResult?.activeMatchOrdinal||0)+'/'+(state.findResult?.matches||0);
   if(overlayKind==='archives')updateArchives();
   if(overlayKind==='extensions')updateExtensions();
+  globalThis.refreshSettingsApps?.();
 }
 function renderFavorites(){
   const favorites=state.favorites||[];$('favoritesSection').hidden=!favorites.length;
@@ -183,23 +197,35 @@ function updateArchives(){
 }
 async function openExtensions(){
   const epoch=await openOverlay('extensions');if(epoch!==overlayEpoch)return;
-  const {body}=dialog('확장 프로그램','현재 스페이스에서 사용할 확장 프로그램을 관리합니다.','feature-dialog');
-  body.append(el('p','settings-description','manifest.json이 있는 폴더나 그 위의 프로젝트 폴더를 선택하세요. Discord Custom RPC는 Orbit의 탭·미디어 정보를 전달하는 호환 연결을 지원하며 재시작 후에도 유지됩니다. 다른 확장은 Electron이 지원하는 일부 Chrome 확장 API 범위에서 동작합니다.'));
-  const add=button('secondary-button extension-add','확장 프로그램 폴더 추가','plus',()=>send('loadExtension'));add.append(document.createTextNode('폴더에서 추가'));add.disabled=state.incognito;body.append(add);
-  const list=el('div','library-list');list.id='extensionList';body.append(list);updateExtensions();
+  const {body}=dialog('확장 프로그램','현재 스페이스에 설치한 확장 프로그램을 관리합니다.','feature-dialog extension-dialog');
+  body.append(el('p','settings-description','Chromium을 내장하고 일부 Chrome 확장 API를 지원합니다. 폴더 또는 ZIP을 선택해 권한을 확인하고 설치하세요. 승인한 확장은 재시작 후에도 복원됩니다. Chrome 웹 스토어 직접 설치와 모든 확장의 호환은 지원하지 않습니다.'));
+  const tools=el('div','extension-tools');
+  for(const [label,glyph,name] of [['폴더에서 설치','folder','loadExtension'],['ZIP에서 설치','plus','installExtensionZip']]){
+    const add=button('secondary-button extension-add',label,glyph,()=>send(name));add.append(document.createTextNode(label));add.disabled=state.incognito;tools.append(add);
+  }
+  body.append(tools);
+  const list=el('div','library-list extension-list');list.id='extensionList';body.append(list);updateExtensions();
 }
 function updateExtensions(){
   const list=$('extensionList');if(!list)return;
   const entries=state.extensions||[];
-  if(!entries.length){list.replaceChildren(el('p','settings-description',state.incognito?'시크릿 창에서는 확장 프로그램을 사용하지 않습니다.':'추가한 확장 프로그램이 없습니다.'));return;}
+  if(!entries.length){list.replaceChildren(el('p','settings-description',state.incognito?'시크릿 창에서는 확장 프로그램을 사용하지 않습니다.':'설치한 확장 프로그램이 없습니다. 폴더 또는 ZIP에서 추가하세요.'));return;}
   list.querySelector('.settings-description')?.remove();
   reconcile(list,entries,entry=>entry.id,entry=>{
-    const row=el('div','library-row'),copy=el('span','library-copy'),name=el('strong'),detail=el('small'),mark=el('span','extension-mark');
+    const row=el('div','library-row extension-row'),copy=el('span','library-copy'),name=el('strong'),detail=el('small'),mark=el('span','extension-mark');
     mark.append(entry.compatibility==='orbit-rpc'?el('span','orbit-mark'):icon('extension'));copy.append(name,detail);
-    row.append(mark,copy,button('icon-button','확장 프로그램 열기','external',()=>send('showExtension',{id:entry.id})),button('icon-button','확장 프로그램 제거','trash',()=>send('removeExtension',{id:entry.id})));row._parts={name,detail};return row;
+    const open=button('icon-button','확장 프로그램 열기','external',()=>send('showExtension',{id:entry.id}));
+    const toggle=button('toggle',entry.name+' 사용',null,async()=>{toggle.disabled=true;try{const current=state.extensions.find(item=>item.id===entry.id);await send('toggleExtension',{id:entry.id,enabled:current?.enabled===false});}finally{toggle.disabled=false;}});
+    toggle.setAttribute('role','switch');
+    row.append(mark,copy,open,toggle,button('icon-button','확장 프로그램 제거','trash',()=>send('removeExtension',{id:entry.id})));row._parts={name,detail,open,toggle};return row;
   },(row,entry)=>{
     row._parts.name.textContent=entry.name;
-    row._parts.detail.textContent=entry.compatibility==='orbit-rpc'?'Orbit 호환 연결 · '+(entry.connection?.connected?'RPC 앱 연결됨':'RPC 앱 연결 대기')+' · '+entry.version:entry.version;
+    row._parts.detail.textContent=entry.compatibility==='orbit-rpc'?'Yuwol 호환 연결 · '+(entry.connection?.connected?'RPC 앱 연결됨':'RPC 앱 연결 대기')+' · '+entry.version:(entry.error||((entry.enabled?'사용 중':'사용 안 함')+' · '+entry.version));
+    row._parts.toggle.hidden=entry.compatibility==='orbit-rpc';
+    row._parts.toggle.setAttribute('aria-checked',String(entry.enabled!==false));
+    row._parts.toggle.setAttribute('aria-label',entry.name+' 사용');
+    row._parts.open.disabled=entry.enabled===false;
+    row.classList.toggle('extension-disabled',entry.enabled===false);
   });
 }
 function openFind(){
@@ -211,7 +237,7 @@ async function closeFind(){
 }
 async function openHelp(){
   const epoch=await openOverlay('help');if(epoch!==overlayEpoch)return;
-  const {body}=dialog('Orbit 사용하기','생각의 흐름을 끊지 않는 작은 단축키들.','feature-dialog');
+  const {body}=dialog('Yuwol 사용하기','생각의 흐름을 끊지 않는 작은 단축키들.','feature-dialog');
   for(const [label,keys] of [['주소 입력 / 새 탭','Ctrl L / Ctrl T'],['열린 탭과 닫은 탭 검색','Ctrl Shift A'],['새 창 / 새 시크릿 창','Ctrl N / Ctrl Shift N'],['즐겨찾기 추가·제거','Ctrl D'],['닫은 탭 다시 열기','Ctrl Shift T'],['페이지에서 찾기','Ctrl F'],['확대 / 축소 / 초기화','Ctrl + / Ctrl - / Ctrl 0'],['인쇄 / PDF 저장','Ctrl P / Ctrl Shift P'],['사이드바 접기·펼치기','Ctrl B'],['설정 / 다운로드','Ctrl , / Ctrl J'],['개발자 도구','F12']]){
     const row=el('div','help-shortcut');row.append(el('span','',label),el('kbd','',keys));body.append(row);
   }
@@ -222,12 +248,12 @@ async function openProfileCard(){
   if(!state)return;
   const epoch=await openOverlay('card');
   if(epoch!==overlayEpoch)return;
-  const {body}=dialog('내 Orbit 카드','이름과 소개를 바꾸면 미리보기에 바로 반영됩니다.','card-dialog');
+  const {body}=dialog('내 Yuwol 카드','이름과 소개를 바꾸면 미리보기에 바로 반영됩니다.','card-dialog');
   const layout=el('div','card-layout'),poster=el('figure','card-poster'),canvas=el('canvas','orbit-profile-card');
   canvas.id='orbitCardCanvas';
   canvas.width=800;
   canvas.height=1180;
-  canvas.setAttribute('aria-label','나의 Orbit 프로필 카드');
+  canvas.setAttribute('aria-label','나의 Yuwol 프로필 카드');
   poster.append(el('span','card-eyebrow','미리보기'),canvas,el('figcaption','','800 × 1180 · PNG'));
 
   const controls=el('div','card-controls');
@@ -322,31 +348,20 @@ function drawProfileCard(canvas,profile={}){
   ctx.fillStyle=glow;
   ctx.fillRect(38,38,724,613);
 
-  ctx.lineWidth=2;
-  ctx.strokeStyle='#ffffff35';
-  ctx.beginPath();
-  ctx.ellipse(400,352,272,125,-.54,0,Math.PI*2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(400,352,272,125,.39,0,Math.PI*2);
-  ctx.stroke();
   const ribbon=ctx.createLinearGradient(235,198,569,530);
   ribbon.addColorStop(0,'#fff');
   ribbon.addColorStop(.48,palette.glint);
   ribbon.addColorStop(1,palette.ribbon);
-  ctx.strokeStyle=ribbon;
-  ctx.lineWidth=44;
-  ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.ellipse(400,352,123,149,-.49,Math.PI*.27,Math.PI*2.04);
-  ctx.stroke();
+  ctx.save();
+  ctx.translate(227,164);ctx.scale(1.35,1.35);
+  ctx.fillStyle=ribbon;
+  ctx.fill(new Path2D('M181 37C133 21 82 42 57 84C29 133 47 196 96 222C145 248 204 226 229 180C193 197 151 184 131 151C109 115 123 67 160 47C167 43 174 40 181 37Z'));
   ctx.fillStyle=palette.glint;
-  ctx.beginPath();
-  ctx.arc(611,211,7,0,Math.PI*2);
-  ctx.fill();
+  ctx.fill(new Path2D('M198 66C198 81 208 91 223 91C208 91 198 101 198 116C198 101 188 91 173 91C188 91 198 81 198 66Z'));
+  ctx.restore();
   ctx.fillStyle='#fff';
   ctx.font='700 23px "Segoe UI", sans-serif';
-  ctx.fillText('ORBIT',74,103);
+  ctx.fillText('YUWOL',74,103);
   ctx.font='500 18px "Segoe UI", sans-serif';
   ctx.textAlign='right';
   ctx.fillText('PROFILE',726,103);
@@ -369,7 +384,7 @@ function drawProfileCard(canvas,profile={}){
   ctx.fillRect(68,1048,664,2);
   ctx.fillStyle=palette.muted;
   ctx.font='600 20px "Segoe UI", sans-serif';
-  ctx.fillText('ORBIT CARD',68,1106);
+  ctx.fillText('YUWOL CARD',68,1106);
   const joined=new Date(profile.joinedAt||Date.now());
   ctx.textAlign='right';
   ctx.font='20px "Segoe UI", sans-serif';

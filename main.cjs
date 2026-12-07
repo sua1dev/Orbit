@@ -18,6 +18,8 @@ const { askToLeave } = require('./lib/site-confirm.cjs');
 
 const { parseBookmarkHTML, parseChromiumBookmarks } = require('./lib/bookmarks.cjs');
 const { resolveExtensionDirectory } = require('./lib/extension-path.cjs');
+const { createManagedExtensions } = require('./lib/managed-extensions.cjs');
+const { extensionDisplayName, permissionDisclosure } = require('./lib/extension-consent.cjs');
 const { OrbitRpcBridge } = require('./lib/discord-rpc.cjs');
 const { PasswordVault, loginOrigin } = require('./lib/passwords.cjs');
 const { collectLoginScript, fillLoginScript } = require('./lib/login-page.cjs');
@@ -25,7 +27,7 @@ const {isInternal}=require('./lib/internal-pages.cjs');
 const HOME = 'orbit://newtab';
 const TEST = process.env.ORBIT_TEST_MODE === '1';
 const getSeoulWeather = createSeoulWeatherService();
-app.setName('Orbit');
+app.setName('Yuwol');
 if (process.platform === 'win32') app.setAppUserModelId('com.orbitbrowser.desktop');
 app.setPath('userData', process.env.ORBIT_PROFILE ? path.resolve(process.env.ORBIT_PROFILE) : path.join(app.getPath('appData'), 'Orbit'));
 const hasLock = app.requestSingleInstanceLock();
@@ -38,6 +40,17 @@ const sessions = new Map();
 const sessionPermissions = new Map();
 const rpcExtensions = new Map();
 const rpcExtensionFile = path.join(app.getPath('userData'), 'orbit-rpc-extensions.json');
+const managedExtensions = createManagedExtensions(app.getPath('userData'), spaceId => {
+  const partition = `persist:orbit-${spaceId}`, ses = session.fromPartition(partition);
+  // A restored background extension can start before this space has a page.
+  // Keep every permission denied until configureSession installs scoped handlers.
+  if (!sessions.has(partition)) {
+    ses.setPermissionCheckHandler(() => false);
+    ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+    ses.setDisplayMediaRequestHandler((_request, callback) => callback({}));
+  }
+  return ses;
+});
 const passwordVault = new PasswordVault(path.join(app.getPath('userData'), 'orbit-passwords.bin'), safeStorage);
 let rpcBridge;
 let appQuitting = false;
@@ -190,7 +203,7 @@ async function offerLogin(target, value, origin) {
   if (existing?.password === value.password) return;
   loginPromptOpen = true;
   try {
-    const { response } = await dialog.showMessageBox(win, { type: 'question', title: 'Orbit 비밀번호 관리자', message: `${new URL(origin).host} 로그인 정보를 ${existing ? '업데이트' : '저장'}할까요?`, detail: `계정: ${value.username || '(아이디 없음)'}\n현재 스페이스에 Windows 암호화로 저장합니다. 같은 사이트에 계정이 하나면 다음 방문에 자동 입력하며 로그인 버튼은 직접 누릅니다.`, buttons: ['나중에', existing ? '업데이트' : '저장'], defaultId: 0, cancelId: 0 });
+    const { response } = await dialog.showMessageBox(win, { type: 'question', title: 'Yuwol 비밀번호 관리자', message: `${new URL(origin).host} 로그인 정보를 ${existing ? '업데이트' : '저장'}할까요?`, detail: `계정: ${value.username || '(아이디 없음)'}\n현재 스페이스에 Windows 암호화로 저장합니다. 같은 사이트에 계정이 하나면 다음 방문에 자동 입력하며 로그인 버튼은 직접 누릅니다.`, buttons: ['나중에', existing ? '업데이트' : '저장'], defaultId: 0, cancelId: 0 });
     if (response === 1) { passwordVault.save(target.spaceId, { origin, username: value.username, password: value.password });notify('로그인 정보를 저장했습니다.'); }
   } finally { loginPromptOpen = false; }
 }
@@ -224,7 +237,7 @@ function rpcCandidates() {
   });
 }
 function snapshot() {
-  const extensions = configureSession(state.activeSpaceId).extensions.getAllExtensions().map(extension => ({ id: extension.id, name: extension.name, version: extension.version }));
+  const extensions = incognito ? [] : managedExtensions.snapshot(state.activeSpaceId);
   const rpc = !incognito && rpcExtensions.get(state.activeSpaceId);
   if (rpc) extensions.push({ id: rpc.id, name: rpc.name, version: rpc.version, compatibility: rpc.compatibility, connection: rpcBridge?.getStatus() || { connected: false } });
   const tabs = state.tabs.map(entry => ({
@@ -886,29 +899,46 @@ async function importBookmarks() {
   }
   notify(imported ? `${imported}개의 북마크를 고정 탭으로 가져왔습니다.${parsed.bookmarks.length > room ? ' 탭 한도로 일부 항목은 가져오지 못했어요.' : ''}` : '가져올 웹 북마크를 찾지 못했어요.');
 }
-async function loadExtension() {
+async function loadExtension(kind = 'folder') {
   if (incognito) throw new Error('확장 프로그램은 일반 창에서만 불러올 수 있어요.');
-  const picked = await dialog.showOpenDialog(win, { title: '압축 해제된 확장 프로그램 폴더 선택', properties: ['openDirectory'] });
+  const picked = await dialog.showOpenDialog(win, kind === 'zip' ? { title: '확장 프로그램 ZIP 선택', properties: ['openFile'], filters: [{ name: '확장 프로그램 ZIP', extensions: ['zip'] }] }
+    : { title: '압축 해제된 확장 프로그램 폴더 선택', properties: ['openDirectory'] });
   if (picked.canceled || !picked.filePaths[0]) return;
-  const { directory, manifest } = await resolveExtensionDirectory(picked.filePaths[0]);
+  const spaceId = state.activeSpaceId;
+  const prepared = await managedExtensions.prepare(picked.filePaths[0], kind);
+  const { directory, manifest } = prepared;
+  let installed = false;
+  try {
   const rpc = isRpcExtension(manifest);
-  const contentMatches = (Array.isArray(manifest.content_scripts) ? manifest.content_scripts : []).flatMap(script => Array.isArray(script?.matches) ? script.matches : []);
-  const permissions = [...new Set([...(Array.isArray(manifest.permissions) ? manifest.permissions : []), ...(Array.isArray(manifest.host_permissions) ? manifest.host_permissions : []), ...contentMatches].map(String))].slice(0, 50).map(value => value.slice(0, 300)).join(', ');
+  const displayName = await extensionDisplayName(directory, manifest);
+  const permissions = permissionDisclosure(manifest);
   const approved = await dialog.showMessageBox(win, { type: 'warning', title: '확장 프로그램 불러오기',
-    message: `“${String(manifest.name || '확장 프로그램').slice(0, 100)}”을(를) 현재 스페이스에서 실행할까요?`,
-    detail: rpc ? '현재 스페이스의 일반 탭 제목·주소·재생 중인 미디어를 이 기기의 Discord Custom RPC 앱(127.0.0.1:39231)에 전달합니다. 시크릿 창과 입력 중인 글은 전달하지 않습니다. 이 연결은 재시작 후에도 유지되며 확장 목록에서 제거할 수 있습니다.' : `신뢰하는 확장 프로그램만 사용하세요. 웹페이지와 사이트 데이터에 접근할 수 있습니다.\n요청 권한: ${permissions || '명시된 권한 없음'}\nElectron에서 지원하는 일부 확장 API만 동작하며 Chrome 웹 스토어 설치는 지원하지 않습니다. 재시작 시 다시 불러와야 합니다.`,
+    message: `“${displayName}”을(를) 현재 스페이스에서 실행할까요?`,
+    detail: rpc ? '현재 스페이스의 일반 탭 제목·주소·재생 중인 미디어를 이 기기의 Discord Custom RPC 앱(127.0.0.1:39231)에 전달합니다. 시크릿 창과 입력 중인 글은 전달하지 않습니다. 이 연결은 재시작 후에도 유지되며 확장 목록에서 제거할 수 있습니다.' : `웹페이지와 사이트 데이터에 접근할 수 있습니다.\n${permissions}\n승인한 파일을 이 기기의 관리 폴더에 복사하며 재시작 후에도 복원합니다. Electron이 지원하는 일부 Chrome 확장 API만 동작하며 웹 스토어 직접 설치와 전체 호환은 지원하지 않습니다.`,
     buttons: ['취소', '불러오기'], defaultId: 0, cancelId: 0 });
   if (approved.response !== 1) return;
   if (rpc) {
-    rpcExtensions.set(state.activeSpaceId, rpcExtensionRecord(state.activeSpaceId, directory, manifest));
-    saveRpcExtensions();
+    const previous = rpcExtensions.get(spaceId);
+    rpcExtensions.set(spaceId, rpcExtensionRecord(spaceId, directory, manifest));
+    try { saveRpcExtensions(); } catch (error) {
+      if (previous) rpcExtensions.set(spaceId, previous); else rpcExtensions.delete(spaceId);
+      throw error;
+    }
+    installed = true;
+    if (previous?.directory !== directory) await managedExtensions.discardOwned(previous?.directory).catch(error => console.error('Old RPC copy was retained:', error.message));
     rpcBridge?.start();
     rpcBridge?.tick();
     for (const owner of controllers) owner.publish(false);
-    notify('Discord Custom RPC를 Orbit 호환 방식으로 연결했습니다. RPC 앱이 실행 중이면 활동이 전송됩니다.');return;
+    notify('Discord Custom RPC를 Yuwol 호환 방식으로 연결했습니다. RPC 앱이 실행 중이면 활동이 전송됩니다.');return;
   }
-  const extension = await configureSession(state.activeSpaceId).extensions.loadExtension(directory, { allowFileAccess: false });
-  notify(`${extension.name}을(를) 현재 스페이스에 불러왔습니다.`);
+  configureSession(spaceId);
+  const extension = await managedExtensions.install({ ...prepared, spaceId });
+  installed = true;
+  for (const owner of controllers) owner.publish(false);
+  notify(`${extension.name}을(를) 현재 스페이스에 설치했습니다.`);
+  } finally {
+    if (!installed) await managedExtensions.discard(path.join(managedExtensions.root, prepared.folder));
+  }
 }
 async function showExtension(id) {
   const rpc = !incognito && rpcExtensions.get(state.activeSpaceId);
@@ -1139,14 +1169,14 @@ async function performAction(name, payload = {}) {
     }
     case 'savePDF': {
       if (!wc) { notify('PDF로 저장할 웹페이지를 먼저 열어 주세요.');break; }
-      const filename = (tab.title || 'Orbit').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 120) + '.pdf';
+      const filename = (tab.title || 'Yuwol').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 120) + '.pdf';
       const picked = await dialog.showSaveDialog(win, { title: '페이지를 PDF로 저장', defaultPath: path.join(app.getPath('documents'), filename), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
       if (picked.canceled || !picked.filePath) break;
       const pdf = await wc.printToPDF({ printBackground: true });await fs.promises.writeFile(picked.filePath, pdf);notify('페이지를 PDF로 저장했습니다.');break;
     }
     case 'saveCard': {
       const image = cardImage(payload.dataURL);
-      const picked = await dialog.showSaveDialog(win, { title: '나의 Orbit 카드 저장', defaultPath: path.join(app.getPath('pictures'), 'Orbit-Card.png'), filters: [{ name: 'PNG', extensions: ['png'] }] });
+      const picked = await dialog.showSaveDialog(win, { title: '나의 Yuwol 카드 저장', defaultPath: path.join(app.getPath('pictures'), 'Yuwol-Card.png'), filters: [{ name: 'PNG', extensions: ['png'] }] });
       if (!picked.canceled && picked.filePath) { await fs.promises.writeFile(picked.filePath, image.toPNG());notify('카드를 저장했습니다.'); }break;
     }
     case 'copyCard': {
@@ -1162,22 +1192,37 @@ async function performAction(name, payload = {}) {
     }
     case 'importBookmarks': await importBookmarks();break;
     case 'loadExtension': await loadExtension();break;
+    case 'installExtensionZip': await loadExtension('zip');break;
+    case 'toggleExtension': {
+      if (incognito) throw new Error('확장 프로그램 변경은 일반 창에서 사용할 수 있어요.');
+      if (typeof payload.id !== 'string' || !/^[a-p]{32}$/.test(payload.id) || typeof payload.enabled !== 'boolean') break;
+      const ses = configureSession(state.activeSpaceId);
+      if (!payload.enabled) for (const owner of controllers) owner.closeExtensionPopups(payload.id, ses);
+      await managedExtensions.setEnabled(state.activeSpaceId, payload.id, payload.enabled);
+      for (const owner of controllers) owner.publish(false);
+      break;
+    }
     case 'removeExtension': {
       if (incognito) throw new Error('확장 프로그램 변경은 일반 창에서 사용할 수 있어요.');
       if (typeof payload.id === 'string' && /^[a-p]{32}$/.test(payload.id)) {
         const rpc = rpcExtensions.get(state.activeSpaceId);
-        if (rpc?.id === payload.id) { rpcExtensions.delete(state.activeSpaceId);saveRpcExtensions();if (rpcExtensions.size) rpcBridge?.tick();else await rpcBridge?.stop(); }
+        if (rpc?.id === payload.id) {
+          rpcExtensions.delete(state.activeSpaceId);
+          try { saveRpcExtensions(); } catch (error) { rpcExtensions.set(state.activeSpaceId, rpc); throw error; }
+          await managedExtensions.discardOwned(rpc.directory).catch(error => console.error('Removed RPC copy was retained:', error.message));
+          if (rpcExtensions.size) rpcBridge?.tick();else await rpcBridge?.stop();
+        }
         else {
           const ses = configureSession(state.activeSpaceId);
           for (const owner of controllers) owner.closeExtensionPopups(payload.id, ses);
-          ses.extensions.removeExtension(payload.id);
+          await managedExtensions.remove(state.activeSpaceId, payload.id);
         }
         for (const owner of controllers) owner.publish(false);
       }break;
     }
     case 'showExtension': if (typeof payload.id === 'string' && /^[a-p]{32}$/.test(payload.id)) await showExtension(payload.id);break;
-    case 'checkUpdates': await dialog.showMessageBox(win, { type: 'info', title: 'Orbit 업데이트', message: `현재 버전 ${app.getVersion()}`,
-      detail: 'Orbit은 수동 업데이트를 지원합니다. 배포받은 새 Orbit 설치 파일을 실행하면 기존 스페이스와 로그인 정보가 유지됩니다. 공개 업데이트 서버와 자동 업데이트는 아직 연결되지 않았습니다.', buttons: ['확인'] });break;
+    case 'checkUpdates': await dialog.showMessageBox(win, { type: 'info', title: 'Yuwol 업데이트', message: `현재 버전 ${app.getVersion()}`,
+      detail: 'Yuwol은 수동 업데이트를 지원합니다. 배포받은 새 Yuwol 설치 파일을 실행하면 기존 스페이스와 로그인 정보가 유지됩니다. 공개 업데이트 서버와 자동 업데이트는 아직 연결되지 않았습니다.', buttons: ['확인'] });break;
     case 'newTab': {
       const url = payload.url ? normalizeInput(payload.url) : HOME;
       const target = makeTab(url);
@@ -1253,16 +1298,28 @@ async function performAction(name, payload = {}) {
       if (response !== 1) break;
       let allowed = true;
       for (const entry of state.tabs.filter(t => t.spaceId === space.id)) {
-        if (!await requestCloseView(entry.id)) { allowed = false;break; }
+        if (!await requestCloseView(entry.id, true)) { allowed = false;break; }
       }
-      if (!allowed) break;
+      if (!allowed) { ensureView(currentTab()); break; }
+      const removedRpc = !incognito && rpcExtensions.get(space.id);
+      try {
+        if (removedRpc) { rpcExtensions.delete(space.id); saveRpcExtensions(); }
+        if (!incognito) await managedExtensions.removeSpace(space.id);
+      } catch (error) {
+        if (removedRpc) {
+          rpcExtensions.set(space.id, removedRpc);
+          try { saveRpcExtensions(); } catch (rollback) { console.error('RPC removal rollback:', rollback.message); }
+        }
+        ensureView(currentTab());
+        throw error;
+      }
       state.tabs = state.tabs.filter(t => t.spaceId !== space.id); state.spaces = state.spaces.filter(s => s.id !== space.id);
       if (state.activeSpaceId === space.id) { state.activeSpaceId = state.spaces[0].id; state.activeTabId = state.tabs.find(t => t.spaceId === state.activeSpaceId).id; state.splitTabIds = []; ensureView(currentTab()); }
       state.folders = state.folders.filter(folder => folder.spaceId !== space.id);
       state.archivedTabs = state.archivedTabs.filter(entry => entry.spaceId !== space.id);
       if(!incognito){state.history=state.history.filter(entry=>entry.spaceId!==space.id);syncShared('history');delete state.quickLinks[space.id];syncShared('quickLinks');}
-      if (!incognito && rpcExtensions.delete(space.id)) {
-        saveRpcExtensions();
+      if (removedRpc) {
+        await managedExtensions.discardOwned(removedRpc.directory).catch(error => console.error('Removed space RPC copy was retained:', error.message));
         if (rpcExtensions.size) rpcBridge?.tick(); else await rpcBridge?.stop();
       }
       configureSession(space.id).clearStorageData().catch(() => {}); break;
@@ -1277,8 +1334,8 @@ async function performAction(name, payload = {}) {
       if (incognito) break;
       const picked = await dialog.showSaveDialog(win, {
         title: '꾸미기 설정 내보내기',
-        defaultPath: 'Orbit-appearance.json',
-        filters: [{ name: 'Orbit 꾸미기', extensions: ['json'] }],
+        defaultPath: 'Yuwol-appearance.json',
+        filters: [{ name: 'Yuwol 꾸미기', extensions: ['json'] }],
       });
       if (picked.canceled || !picked.filePath || quitting) break;
       await fs.promises.writeFile(picked.filePath, JSON.stringify({
@@ -1292,7 +1349,7 @@ async function performAction(name, payload = {}) {
       const picked = await dialog.showOpenDialog(win, {
         title: '꾸미기 설정 가져오기',
         properties: ['openFile'],
-        filters: [{ name: 'Orbit 꾸미기', extensions: ['json'] }],
+        filters: [{ name: 'Yuwol 꾸미기', extensions: ['json'] }],
       });
       if (picked.canceled || !picked.filePaths[0] || quitting) break;
       const appearance = await readAppearanceProfile(picked.filePaths[0]);
@@ -1373,7 +1430,7 @@ async function performAction(name, payload = {}) {
       break;
     case 'openLocalDocument': {
       const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-        title: 'Orbit에서 로컬 파일 열기',
+        title: 'Yuwol에서 로컬 파일 열기',
         properties: ['openFile'],
         filters: [{ name: '웹 문서 및 PDF', extensions: [...fileTypes.keys()].map(extension => extension.slice(1)) }],
       });
@@ -1407,7 +1464,7 @@ async function performAction(name, payload = {}) {
 
 async function startWindow() {
   win = new BrowserWindow({ width: 1380, height: 900, minWidth: 900, minHeight: 600, frame: false,
-    show: false, backgroundColor: state.themeColor, title: incognito ? 'Orbit · 시크릿' : 'Orbit', icon: path.join(__dirname, 'renderer', 'orbit.ico'), autoHideMenuBar: true,
+    show: false, backgroundColor: state.themeColor, title: incognito ? 'Yuwol · 시크릿' : 'Yuwol', icon: path.join(__dirname, 'renderer', 'orbit.ico'), autoHideMenuBar: true,
     webPreferences: { ...securePreferences, preload: path.join(__dirname, 'preload.cjs') } });
   contentsOwners.set(win.webContents.id, controller);
   bindShortcuts(win.webContents);
@@ -1514,6 +1571,7 @@ app.whenReady().then(async () => {
   const state = readNormalProfile();
   Menu.setApplicationMenu(null);
   await restoreRpcExtensions();
+  await managedExtensions.restore(new Set(state.spaces.map(space => space.id)));
   rpcBridge = new OrbitRpcBridge({
     endpoint: TEST ? process.env.ORBIT_RPC_ENDPOINT || undefined : undefined,
     getCandidates: () => {

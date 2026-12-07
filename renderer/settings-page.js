@@ -1,5 +1,7 @@
 'use strict';
 
+const settingsViews = new Map();
+
 async function openSettings() {
   if (!state) return;
   if (routeFor(activeTab()?.url)?.[0] !== 'settings') {
@@ -10,7 +12,14 @@ async function openSettings() {
   }
   const epoch = await openOverlay('settings');
   if (epoch !== overlayEpoch || overlayKind !== 'settings') return;
+  const settingsTabId = state.activeTabId;
+  const remembered = settingsViews.get(settingsTabId) || { selected: 'profile', query: '', scroll: 0 };
   const { root, body } = dialog('설정', null, 'settings-hub');
+  const close = button('icon-button settings-close', '설정 닫기', 'close', async () => {
+    await closeOverlay();
+    await send('closeTab', { id: settingsTabId });
+  });
+  root.append(close);
   root.closest('.internal-page')?.classList.add('settings-page');
   const rail = el('nav', 'settings-rail');
   rail.setAttribute('aria-label', '설정 카테고리');
@@ -22,12 +31,22 @@ async function openSettings() {
   const results = el('div', 'settings-results');
   const empty = el('p', 'empty-state', '찾는 설정이 없습니다.');
   empty.hidden = true;
-  content.append(search, results, empty);
+  const searchBar = el('div', 'settings-search-bar');
+  searchBar.append(icon('search'), search);
+  content.append(searchBar, results, empty);
   body.append(rail, content);
   const categories = [];
-  let selected = 'profile';
+  let selected = remembered.selected;
+  search.value = remembered.query;
+  const advanced = el('details', 'settings-advanced');
+  const advancedHeading = el('summary', 'settings-category-button');
+  advancedHeading.append(icon('settings'), el('span', '', '고급'), icon('chevronDown'));
+  advanced.append(advancedHeading);
+  const advancedIds = new Set(['passwords', 'search', 'defaults', 'downloads', 'reset', 'about']);
+  const remember = () => settingsViews.set(settingsTabId, { selected, query: search.value, scroll: content.scrollTop });
+  content.addEventListener('scroll', remember, { passive: true });
 
-  function reveal() {
+  function reveal(resetScroll = true) {
     const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     let count = 0;
     for (const group of categories) {
@@ -37,7 +56,10 @@ async function openSettings() {
       if (!group.page.hidden) count++;
     }
     empty.hidden = count > 0;
-    content.scrollTop = 0;
+    if (advancedIds.has(selected) && !terms.length) advanced.open = true;
+    advancedHeading.classList.toggle('has-selection', advancedIds.has(selected) && !terms.length);
+    if (resetScroll) content.scrollTop = 0;
+    remember();
   }
   search.addEventListener('input', reveal);
 
@@ -51,7 +73,7 @@ async function openSettings() {
       reveal();
     });
     control.append(el('span', '', title));
-    rail.append(control);
+    (advancedIds.has(id) ? advanced : rail).append(control);
     results.append(page);
     categories.push({ id, page, control });
     return page;
@@ -104,16 +126,21 @@ async function openSettings() {
   const mark = el('span', 'space-glyph');
   paintSpace(mark, currentSpace());
   const profileText = el('div');
-  profileText.append(el('strong', '', currentSpace()?.name || '개인'), el('p', '', '이 기기의 Orbit 프로필'));
+  profileText.append(el('strong', '', currentSpace()?.name || '개인'), el('p', '', '이 기기의 Yuwol 프로필'));
   profileSummary.append(mark, profileText);
   profile.append(profileSummary);
   row(profile, '스페이스', '스페이스마다 탭과 사이트 로그인을 나눠 관리합니다.', action('스페이스 관리', openSpaces));
-  row(profile, '내 Orbit 카드', '이름과 소개를 바꾸고 카드 이미지로 저장합니다.', action('카드 편집', openProfileCard));
+  row(profile, '내 Yuwol 카드', '이름과 소개를 바꾸고 카드 이미지로 저장합니다.', action('카드 편집', openProfileCard));
   row(profile, '다른 브라우저에서 가져오기', 'HTML 북마크 또는 Chromium 북마크 파일을 가져옵니다.',
     action('북마크 가져오기', () => send('importBookmarks'), 'import'));
 
   const apps = category('apps', '웹 앱', 'globe');
-  apps.append(el('p', 'settings-intro', '자주 쓰는 웹 앱을 현재 스페이스에서 열고 탭으로 고정하세요. 로그인은 각 사이트에서 진행하며, 계정이나 문서에 대한 별도 API 연결은 사용하지 않습니다.'));
+  apps.append(el('p', 'settings-intro', '자주 쓰는 앱을 스페이스에 고정하세요. 앱의 로그인은 해당 사이트에서 진행합니다.'));
+  const appFilter = el('input', 'settings-app-filter');
+  appFilter.type = 'search';
+  appFilter.placeholder = '앱 이름으로 검색';
+  appFilter.setAttribute('aria-label', '앱 이름으로 검색');
+  apps.append(appFilter);
   const catalog = [
     ['Gmail', 'https://mail.google.com/'], ['Google Calendar', 'https://calendar.google.com/'],
     ['Google Drive', 'https://drive.google.com/'], ['GitHub', 'https://github.com/'],
@@ -122,31 +149,159 @@ async function openSettings() {
     ['Discord', 'https://discord.com/app'], ['Canva', 'https://www.canva.com/'],
     ['Outlook', 'https://outlook.live.com/'], ['Todoist', 'https://app.todoist.com/'],
   ];
-  const sameOrigin = (tab, url) => { try { return new URL(tab.url).origin === new URL(url).origin; } catch { return false; } };
-  for (const [name, url] of catalog) {
-    const existing = state.tabs.find(tab => tab.spaceId === state.activeSpaceId && sameOrigin(tab, url));
-    const controls = el('div', 'settings-app-actions');
-    controls.append(action(existing ? '열린 탭 보기' : '열기', async () => {
-      await closeOverlay();
-      await send(existing ? 'activateTab' : 'newTab', existing ? { id: existing.id } : { url });
-    }, 'globe'));
-    const pin = action(existing?.pinned ? '고정 해제' : '고정', async () => {
-      if (existing) {
-        const next = await send('pinTab', { id: existing.id });
-        const pinned = next?.tabs.find(tab => tab.id === existing.id)?.pinned;
-        pin.querySelector('span').textContent = pinned ? '고정 해제' : '고정';
-        pin.setAttribute('aria-label', pinned ? '고정 해제' : '고정');
-      } else {
-        await closeOverlay();
-        const next = await send('newTab', { url });
-        if (next?.activeTabId) await send('pinTab', { id: next.activeTabId });
-      }
-    }, 'pin');
-    controls.append(pin);
-    const item = row(apps, name, new URL(url).hostname, controls);
-    item.classList.add('settings-app');
-    item.prepend(favicon({ url, title: name }));
+  function appGroup(label, name) {
+    const group = el('section', 'settings-app-group');
+    group.dataset.appGroup = name;
+    group.setAttribute('aria-label', label);
+    const heading = el('h4', 'settings-app-group-heading', label);
+    const count = el('span', 'settings-app-count');
+    heading.append(count);
+    const list = el('div', 'settings-app-list');
+    const empty = el('p', 'settings-app-empty', name === 'pinned' ? '고정한 앱이 없습니다. 아래 목록에서 추가하세요.' : '모든 앱을 고정했습니다.');
+    group.append(heading, list, empty);
+    apps.append(group);
+    return { list, empty, count };
   }
+  const pinnedApps = appGroup('고정한 앱', 'pinned');
+  const allApps = appGroup('모든 앱', 'all');
+  const noApps = el('p', 'settings-app-empty', '검색한 앱이 없습니다. 다른 이름을 입력해 보세요.');
+  noApps.hidden = true;
+  apps.append(noApps);
+  const sameOrigin = (tab, url) => { try { return new URL(tab.url).origin === new URL(url).origin; } catch { return false; } };
+  const findApp = (snapshot, url) => snapshot.tabs.filter(tab => tab.spaceId === snapshot.activeSpaceId && sameOrigin(tab, url))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned))[0];
+  const appRows = new Map();
+  let activeAppMenu = null;
+  function dismissAppMenu(restoreFocus = false) {
+    if (!activeAppMenu) return;
+    const { menu, trigger } = activeAppMenu;
+    activeAppMenu = null;
+    if (menu.matches(':popover-open')) menu.hidePopover();
+    menu.remove();
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && trigger.isConnected) trigger.focus({ preventScroll: true });
+  }
+  async function openWebApp(url, forceNew = false) {
+    const latest = await bridge.getState();
+    const existing = !forceNew && findApp(latest, url);
+    await closeOverlay();
+    await send(existing ? 'activateTab' : 'newTab', existing ? { id: existing.id } : { url });
+  }
+  async function toggleAppPin(url) {
+    const latest = await bridge.getState();
+    const existing = findApp(latest, url);
+    if (existing) await send('pinTab', { id: existing.id });
+    else {
+      if (latest.activeTabId !== settingsTabId) return;
+      const known = new Set(latest.tabs.map(tab => tab.id));
+      const next = await send('openContextTab', { id: settingsTabId, url, background: true });
+      const added = next?.tabs.find(tab => !known.has(tab.id) && tab.spaceId === latest.activeSpaceId && sameOrigin(tab, url));
+      if (added) await send('pinTab', { id: added.id });
+    }
+    refreshApps();
+  }
+  function showAppMenu(url, name, trigger) {
+    dismissAppMenu();
+    const menu = el('div', 'settings-app-menu');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', name + ' 관리');
+    menu.setAttribute('popover', 'auto');
+    const existing = findApp(state, url);
+    const entries = [
+      [existing?.pinned ? '고정 해제' : '스페이스에 고정', 'pin', () => toggleAppPin(url)],
+      ['새 탭에서 열기', 'plus', () => openWebApp(url, true)],
+      ['주소 복사', 'copy', async () => { await navigator.clipboard.writeText(url); showToast('앱 주소를 복사했습니다.'); }],
+    ];
+    for (const [label, glyph, run] of entries) {
+      const item = button('settings-app-menu-item', label, glyph, async () => {
+        dismissAppMenu(true);
+        try { await run(); } catch { showToast('작업을 완료하지 못했습니다. 다시 시도해 주세요.'); }
+      });
+      item.setAttribute('role', 'menuitem');
+      item.append(el('span', '', label));
+      menu.append(item);
+    }
+    root.append(menu);
+    activeAppMenu = { menu, trigger };
+    trigger.setAttribute('aria-expanded', 'true');
+    menu.addEventListener('toggle', event => {
+      if (event.newState === 'closed' && activeAppMenu?.menu === menu) dismissAppMenu();
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dismissAppMenu(true); return; }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault(); event.stopPropagation();
+      const choices = [...menu.querySelectorAll('[role="menuitem"]')];
+      const index = choices.indexOf(document.activeElement);
+      choices[event.key === 'Home' ? 0 : event.key === 'End' ? choices.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + choices.length) % choices.length]?.focus();
+    });
+    menu.showPopover();
+    const anchor = trigger.getBoundingClientRect();
+    const size = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(innerWidth - size.width - 8, anchor.right - size.width)) + 'px';
+    menu.style.top = Math.max(8, Math.min(innerHeight - size.height - 8, anchor.bottom + 5)) + 'px';
+    menu.querySelector('button')?.focus({ preventScroll: true });
+  }
+  for (const [name, url] of catalog) {
+    const controls = el('div', 'settings-app-actions');
+    const open = action('열기', () => openWebApp(url), 'external');
+    const pin = action('추가', async () => {
+      if (pin.disabled) return;
+      pin.disabled = true;
+      try { await toggleAppPin(url); } finally { pin.disabled = false; }
+    }, 'plus');
+    const more = button('icon-button settings-app-more', name + ' 관리', 'more', () => showAppMenu(url, name, more));
+    more.setAttribute('aria-haspopup', 'menu');
+    more.setAttribute('aria-expanded', 'false');
+    controls.append(open, pin, more);
+    const item = row(allApps.list, name, new URL(url).hostname, controls);
+    item.classList.add('settings-app');
+    item.dataset.appName = name;
+    item.prepend(favicon({ url, title: name }));
+    appRows.set(url, { item, pin, name });
+  }
+  function refreshApps() {
+    if (!root.isConnected || state.activeTabId !== settingsTabId) { dismissAppMenu(); return; }
+    const scroll = content.scrollTop;
+    const focused = document.activeElement;
+    const query = appFilter.value.trim().toLocaleLowerCase();
+    let pinnedCount = 0, allCount = 0;
+    for (const [url, entry] of appRows) {
+      const existing = findApp(state, url);
+      const pinned = existing?.pinned === true;
+      const destination = pinned ? pinnedApps.list : allApps.list;
+      if (entry.item.parentNode !== destination) destination.append(entry.item);
+      entry.item.hidden = query !== '' && !(entry.name + ' ' + new URL(url).hostname).toLocaleLowerCase().includes(query);
+      if (!entry.item.hidden) pinned ? pinnedCount++ : allCount++;
+      const text = pinned ? '고정됨' : '추가';
+      entry.pin.querySelector('span').textContent = text;
+      entry.pin.setAttribute('aria-label', text);
+      entry.pin.setAttribute('aria-pressed', String(pinned));
+      const glyph = pinned ? 'check' : 'plus';
+      if (entry.pin.dataset.appGlyph !== glyph) {
+        entry.pin.querySelector('svg')?.replaceWith(icon(glyph));
+        entry.pin.dataset.appGlyph = glyph;
+      }
+    }
+    for (const group of [pinnedApps, allApps]) {
+      const ordered = [...appRows.values()].map(entry => entry.item).filter(item => item.parentNode === group.list);
+      let cursor = group.list.firstElementChild;
+      for (const item of ordered) {
+        if (cursor !== item) group.list.insertBefore(item, cursor);
+        cursor = item.nextElementSibling;
+      }
+    }
+    pinnedApps.count.textContent = String(pinnedCount);
+    allApps.count.textContent = String(allCount);
+    pinnedApps.empty.hidden = pinnedCount > 0 || !!query;
+    allApps.empty.hidden = allCount > 0 || !!query;
+    noApps.hidden = pinnedCount + allCount > 0;
+    content.scrollTop = scroll;
+    if (focused?.isConnected && root.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
+  }
+  appFilter.addEventListener('input', () => { dismissAppMenu(); refreshApps(); });
+  globalThis.refreshSettingsApps = refreshApps;
+  refreshApps();
 
   const passwords = category('passwords', '비밀번호와 자동완성', 'key');
   row(passwords, '비밀번호 관리자', '현재 기기의 Windows 암호화로 저장하고 스페이스별로 관리합니다.',
@@ -178,7 +333,7 @@ async function openSettings() {
   const defaults = category('defaults', '기본 브라우저', 'globe');
   const defaultAction = action('Windows 기본 앱 설정', () => send('defaultBrowserSettings'));
   defaultAction.disabled = !state.packaged;
-  row(defaults, 'Orbit으로 웹 링크 열기', state.packaged ? 'Windows 기본 앱에서 Orbit을 선택합니다.' : 'Orbit 설치 버전에서 기본 브라우저를 선택할 수 있습니다.', defaultAction);
+  row(defaults, 'Yuwol로 웹 링크 열기', state.packaged ? 'Windows 기본 앱에서 Yuwol을 선택합니다.' : 'Yuwol 설치 버전에서 기본 브라우저를 선택할 수 있습니다.', defaultAction);
 
   const media = category('media', '미디어와 탐색', 'pip');
   switchRow(media, 'YouTube 자동 미니 플레이어', '다른 탭이나 앱으로 이동할 때 떠 있는 창에서 영상을 이어 봅니다.',
@@ -205,9 +360,11 @@ async function openSettings() {
       const next = await send('resetAppearance');
       if (next) openSettings();
     }));
-  const about = category('about', 'Orbit 정보', 'info');
-  row(about, 'Orbit ' + state.version, 'Chromium ' + state.engine.chromium + ' · 개인 제작 悠月 · 유월 · Yuwol',
+  const about = category('about', 'Yuwol 정보', 'info');
+  row(about, 'Yuwol ' + state.version, 'Chromium ' + state.engine.chromium + ' · 개인 제작 悠月 · 유월 · Yuwol',
     action('앱 정보', openAppInfo));
   row(about, '업데이트', '새 설치 파일을 실행해 수동으로 업데이트합니다.', action('업데이트 안내', () => send('checkUpdates'), 'update'));
-  reveal();
+  rail.append(advanced);
+  reveal(false);
+  content.scrollTop = remembered.scroll;
 }

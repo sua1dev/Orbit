@@ -23,7 +23,7 @@ public final class PrivateBrowserActivity extends BrowserActivity {
                 WebView.setDataDirectorySuffix(PrivateCleanupReceiver.SUFFIX);
                 WebView.setWebContentsDebuggingEnabled(false);
             } catch (IOException | RuntimeException failure) {
-                android.util.Log.e("Orbit", "Could not initialize isolated WebView storage", failure);
+                android.util.Log.e("Yuwol", "Could not initialize isolated WebView storage", failure);
                 super.onCreate(null);
                 toast("시크릿 저장소를 준비할 수 없어요.");
                 finishAndRemoveTask();

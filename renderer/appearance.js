@@ -39,7 +39,7 @@ async function openAppearance() {
   if (!state) return;
   const epoch = await openOverlay('appearance');
   if (overlayKind !== 'appearance' || epoch !== overlayEpoch) return;
-  const { body } = dialog('Orbit 꾸미기', '탭 배치, 색상, 도구 모음과 새 탭을 내 방식으로 설정하세요.', 'appearance-dialog');
+  const { body } = dialog('Yuwol 꾸미기', '탭 배치, 색상, 도구 모음과 새 탭을 내 방식으로 설정하세요.', 'appearance-dialog');
   body.append(appearanceSettings());
 }
 
@@ -324,7 +324,7 @@ function appearanceSettings() {
   toggle(start, 'showClock', '서울 시간 표시');
   toggle(start, 'showWeather', '서울 날씨 사용', '켜면 Open-Meteo에 서울의 고정 좌표로 날씨를 요청합니다. 끄면 자동 배경은 서울 시간으로만 바뀝니다.');
   toggle(start, 'focusNewTab', '새 탭 버튼을 눌렀을 때 주소 검색 시작', null, false);
-  const toolbar = group('toolbar', '도구 모음', '자주 쓰는 버튼만 주소창 옆에 둡니다. 모든 명령은 Orbit 메뉴에서도 열 수 있습니다.', 'more');
+  const toolbar = group('toolbar', '도구 모음', '자주 쓰는 버튼만 주소창 옆에 둡니다. 모든 명령은 Yuwol 메뉴에서도 열 수 있습니다.', 'more');
   for (const [key, , label] of appearanceToolbarTools) toggle(toolbar, key, label);
   const profiles = group('profiles', '프리셋과 백업', '프리셋을 적용하거나, 꾸미기 설정과 배경 사진을 JSON 파일로 저장할 수 있습니다.', 'save');
   const shortcuts = el('div', 'studio-presets');

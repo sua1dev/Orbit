@@ -313,3 +313,5 @@ h2 { font-size: clamp(37px, 5.7vw, 73px); line-height: 1.07; letter-spacing: -.0
   html { scroll-behavior: auto; }
   .primary { transition: none; }
 }
+
+.brand-transition { display: inline-block; margin: 0 0 20px; padding: 8px 14px; border: 1px solid #c8bcff35; border-radius: 99px; color: #c9bfff; font-size: 12px; letter-spacing: .06em; }

@@ -115,6 +115,11 @@ function reconcile(container,items,key,create,update,animate=false){
 function replaceIcon(node,name){if(node.dataset.iconName!==name){node.replaceChildren(icon(name));node.dataset.iconName=name;}}
 
 const bundledSiteIcons={
+  'mail.google.com':'sites/gmail.png','calendar.google.com':'sites/calendar.png','drive.google.com':'sites/drive.png',
+  'figma.com':'sites/figma.png','notion.so':'sites/notion.png','notion.com':'sites/notion.png',
+  'linear.app':'sites/linear.png','slack.com':'sites/slack.png','app.slack.com':'sites/slack.png',
+  'canva.com':'sites/canva.png','outlook.live.com':'sites/outlook.png','outlook.office.com':'sites/outlook.png',
+  'todoist.com':'sites/todoist.png','app.todoist.com':'sites/todoist.png',
   'google.com':'sites/google.png',
   'youtube.com':'sites/youtube.png','youtu.be':'sites/youtube.png','m.youtube.com':'sites/youtube.png',
   'naver.com':'sites/naver.png','m.naver.com':'sites/naver.png',
@@ -356,7 +361,7 @@ function updatePalette(query){
   const enabled=state.searchPreferences?.autocomplete!==false;
   const matches=(enabled?state.tabs:[]).filter(t=>!isHome(t)&&(!trimmed||`${t.title} ${t.url}`.toLowerCase().includes(trimmed.toLowerCase()))).slice(0,6);
   for(const tab of matches)results.push({kind:'tab',title:tab.title||siteName(tab.url),subtitle:siteName(tab.url),tab});
-  if(enabled&&trimmed)for(const r of internalRoutes){const url='orbit://'+r[0];if((url+' '+r[1]).toLowerCase().includes(trimmed.toLowerCase()))results.push({kind:'navigate',title:r[1],subtitle:'Orbit 내부 페이지 · '+url,value:url});}
+  if(enabled&&trimmed)for(const r of internalRoutes){const url='orbit://'+r[0];if((url+' '+r[1]).toLowerCase().includes(trimmed.toLowerCase()))results.push({kind:'navigate',title:r[1],subtitle:'Yuwol 내부 페이지 · '+url,value:url});}
   if(enabled){const used=new Set(results.map(r=>r.value||r.tab?.url));
     for(const entry of state.incognito?[]:(state.history||[]).filter(r=>r.spaceId===state.activeSpaceId&&(!trimmed||(r.title+' '+r.value).toLowerCase().includes(trimmed.toLowerCase()))).slice(0,6)){if(used.has(entry.value))continue;used.add(entry.value);results.push({kind:'navigate',title:entry.kind==='search'?entry.value:entry.title||siteName(entry.value),subtitle:entry.kind==='search'?'최근 검색':'방문 기록 · '+siteName(entry.value),value:entry.value,history:entry});}
     if(trimmed)for(const [title,url,aliases] of [['YouTube','https://www.youtube.com/','유튜브 youtube'],['Google','https://www.google.com/','구글 google'],['네이버','https://www.naver.com/','네이버 naver'],['GitHub','https://github.com/','깃허브 github'],['Discord','https://discord.com/','디스코드 discord'],['Pinterest','https://www.pinterest.com/','핀터레스트 pinterest']]){if(used.has(url)||!((title+' '+url+' '+aliases).toLowerCase().includes(trimmed.toLowerCase())))continue;used.add(url);results.push({kind:'navigate',title,subtitle:'사이트 추천 · '+siteName(url),value:url});}
@@ -385,7 +390,7 @@ async function choosePalette(index){
 
 async function openAppInfo(){
   if(!state)return;const epoch=await openOverlay('app-info');if(overlayKind!=='app-info'||epoch!==overlayEpoch)return;
-  const {body}=dialog('Orbit 정보','나만의 인터넷, 나만의 속도로.');
+  const {body}=dialog('Yuwol 정보','나만의 인터넷, 나만의 속도로.');
   const creator=el('section','orbit-creator');
   creator.append(el('strong','','悠月 · 유월 · Yuwol'),el('small','','개인 제작'));
   const signatures=el('div','orbit-creator-signatures');
@@ -395,13 +400,13 @@ async function openAppInfo(){
   creator.append(signatures);body.append(creator);
   const sections=[
     ['내 기기에 보관되는 데이터','열린 탭의 주소·제목, 스페이스, 색상 설정과 사이트 쿠키·캐시는 이 기기에 저장됩니다. 스페이스별로 로그인 저장소가 분리됩니다.'],
-    ['사이트에 전달되는 정보','Orbit 자체는 분석·광고·오류 업로드 서버를 운영하지 않습니다. 웹사이트를 방문하면 해당 사이트로 요청이 전달되며, 검색어를 입력하면 Google 검색으로 전달됩니다.'],
+    ['사이트에 전달되는 정보','Yuwol 자체는 분석·광고·오류 업로드 서버를 운영하지 않습니다. 웹사이트를 방문하면 해당 사이트로 요청이 전달되며, 검색어를 입력하면 Google 검색으로 전달됩니다.'],
     ['데이터 삭제와 앱 제거','설정의 사이트 데이터 삭제는 현재 스페이스의 쿠키·캐시를 지우고 로그아웃합니다. 앱을 제거해도 브라우저 데이터와 다운로드한 파일은 보관합니다.'],
     ['업데이트','새 설치 파일을 실행하면 탭과 설정을 유지하며 업데이트합니다. 수동 업데이트 방식입니다.'],
     ['현재 지원 범위','Windows x64용입니다. 비밀번호는 현재 기기에서 Windows 암호화로 저장하고 스페이스별로 관리합니다. 압축을 푼 확장은 일부 Chrome 확장 API를 지원합니다. Chrome 웹 스토어 전체 호환과 기기 간 동기화는 아직 제공하지 않습니다.']
   ];
   for(const [title,text] of sections){const section=el('section','settings-section');section.append(el('span','settings-label',title),el('p','settings-description',text));body.append(section);}
-  body.append(el('p','settings-footnote',`Orbit ${state.version||'0.2.0-beta.1'} · Chromium ${state.engine?.chromium||'—'}`));
+  body.append(el('p','settings-footnote',`Yuwol ${state.version||'0.2.0-beta.1'} · Chromium ${state.engine?.chromium||'—'}`));
 }
 
 async function openSpaces(){
@@ -537,7 +542,7 @@ if(bridge){
   $('workspaceSurface').append(homePage());
   updateHomeDials(document.querySelector('.seoul-start'));
   syncStartEnvironment();
-  showToast('Orbit 앱에서 실행하면 웹 탐색을 시작할 수 있어요.');
+  showToast('Yuwol 앱에서 실행하면 웹 탐색을 시작할 수 있어요.');
 }
 
 $("passwordButton").addEventListener("click",openPasswords);

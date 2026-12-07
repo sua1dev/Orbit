@@ -177,7 +177,7 @@ final class BrowserFiles {
     void exportCard(Bitmap card) {
         if (activity.privateMode()) return;
         pendingCard = card;
-        pngWriter.launch("Orbit-card.png");
+        pngWriter.launch("Yuwol-card.png");
     }
 
     private void writeCard(Uri uri) {
@@ -187,7 +187,7 @@ final class BrowserFiles {
         IO.execute(() -> {
             try (OutputStream output = activity.getContentResolver().openOutputStream(uri, "wt")) {
                 if (output == null || !card.compress(Bitmap.CompressFormat.PNG, 100, output)) throw new IOException();
-                runUi(() -> activity.toast("Orbit 카드를 저장했어요."));
+                runUi(() -> activity.toast("Yuwol 카드를 저장했어요."));
             } catch (IOException | SecurityException error) {
                 runUi(() -> activity.toast("카드를 저장할 수 없어요."));
             }

@@ -17,12 +17,12 @@ final class OrbitCard extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Bitmap logo;
-    String name = "Orbit", tagline = "";
+    String name = "Yuwol", tagline = "";
 
     OrbitCard(BrowserChrome chrome) {
         super(chrome.activity);
         logo = chrome.image("orbit.png");
-        setContentDescription("Orbit 카드 미리보기");
+        setContentDescription("Yuwol 카드 미리보기");
     }
 
     @Override protected void onDraw(Canvas canvas) {
@@ -57,7 +57,7 @@ final class OrbitCard extends View {
         text.setColor(0xffe8d5ff);
         text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         text.setTextSize(32);
-        canvas.drawText("Orbit", 158, 104, text);
+        canvas.drawText("Yuwol", 158, 104, text);
         text.setColor(Color.WHITE);
         text.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         text.setTextSize(74);

@@ -1,20 +1,20 @@
-# Orbit 1.5.0 · Windows 배포
+# Yuwol 1.6.0 · Windows 배포
 
-이 프로젝트는 Inno Setup 7로 Windows x64용 설치 프로그램을 만듭니다. 현재 배포 채널과 공개 다운로드 주소는 정해지지 않았으며, 이 구성 자체로 인터넷에 파일을 공개하지 않습니다. 자동 업데이트 서버도 연결되어 있지 않습니다. 새 버전은 설치 파일을 받아 직접 설치합니다.
+이 프로젝트는 Inno Setup 7로 Windows x64용 설치 프로그램을 만듭니다. 설치 파일은 GitHub 릴리스와 기존 소개 페이지에서 배포합니다. 빌드 명령 자체는 인터넷에 파일을 공개하지 않습니다. 자동 업데이트 서버도 연결되어 있지 않습니다. 새 버전은 설치 파일을 받아 직접 설치합니다.
 
 ## 일반 사용자에게 전달할 파일
 
-이번 버전의 설치 파일은 `Orbit-Setup-1.5.0-x64.exe`입니다. [Orbit 다운로드 페이지](https://orbit.intro-us.xyz/#download)에서 설치 파일과 `SHA256SUMS.txt`를 받을 수 있습니다. 사용자는 설치 파일을 열어 설치 위치를 선택하고, 설치가 끝나면 시작 메뉴에서 Orbit을 실행할 수 있습니다. 기본 설치 위치는 현재 사용자의 프로그램 폴더이며 관리자 권한을 요청하지 않습니다.
+이번 버전의 설치 파일은 `Yuwol-Setup-1.6.0-x64.exe`입니다. [Yuwol 다운로드 페이지](https://yuwol.intro-us.xyz/#download)에서 설치 파일과 `SHA256SUMS.txt`를 받을 수 있습니다. 사용자는 설치 파일을 열어 설치 위치를 선택하고, 설치가 끝나면 시작 메뉴에서 Yuwol을 실행할 수 있습니다. 기본 설치 위치는 현재 사용자의 프로그램 폴더이며 관리자 권한을 요청하지 않습니다.
 
 설치 화면에 **바탕화면 아이콘 만들기** 선택 항목이 있으며 기본으로 선택되어 있습니다. 필요 없으면 해제할 수 있습니다. 기존 바탕화면 바로가기가 없는 설치를 수동 업그레이드할 때도 이 항목을 선택하면 바로가기를 생성합니다. 시작 메뉴 바로가기는 이 선택과 관계없이 계속 생성합니다.
 
-설치 프로그램은 HTTP, HTTPS 및 .htm, .html, .shtml, .xht, .xhtml, .pdf, .svg, .webp, .xml의 Windows 기본 앱 후보로 Orbit을 등록합니다. 설치 후 Windows 설정에서 기본 앱을 직접 선택합니다. 로컬 문서는 웹 로그인 데이터와 분리된 읽기용 창에서 표시됩니다.
+설치 프로그램은 HTTP, HTTPS 및 .htm, .html, .shtml, .xht, .xhtml, .pdf, .svg, .webp, .xml의 Windows 기본 앱 후보로 Yuwol을 등록합니다. 설치 후 Windows 설정에서 기본 앱을 직접 선택합니다. 로컬 문서는 웹 로그인 데이터와 분리된 읽기용 창에서 표시됩니다.
 
 제거는 Windows의 설치된 앱 목록에서 진행합니다. 브라우저 설정, 스페이스, 사이트 로그인 데이터와 다운로드한 파일은 유지됩니다. 같은 Windows 계정에 다시 설치하면 저장된 브라우저 데이터를 다시 사용할 수 있습니다.
 
-0.3에서는 앱 이름과 앱 식별자를 Orbit으로 유지하고 로고·Windows 아이콘·UI 아이콘을 새로 만들었습니다. 업데이트 전 기존 Orbit 창을 닫으세요. 0.2의 기본 프로필을 이어서 사용하며, 새 필드인 폴더·즐겨찾기·보관함·프로필 카드 정보는 로컬 상태 파일에 함께 저장합니다.
+0.3에서는 앱 이름과 앱 식별자를 Yuwol으로 유지하고 로고·Windows 아이콘·UI 아이콘을 새로 만들었습니다. 업데이트 전 기존 Yuwol 창을 닫으세요. 0.2의 기본 프로필을 이어서 사용하며, 새 필드인 폴더·즐겨찾기·보관함·프로필 카드 정보는 로컬 상태 파일에 함께 저장합니다.
 
-배포 안내에는 실제 지원 범위를 포함하세요. 확장 프로그램은 압축 해제 폴더를 수동으로 불러오는 일부 API 지원이며 일반 확장은 재시작 후 다시 불러옵니다. Discord Custom RPC 호환 연결은 사용자가 승인한 스페이스별로 복원하며, 별도의 로컬 RPC 앱과 Discord 데스크톱 앱이 필요합니다. Arc Max 등 AI 기능, Arc 계정, 클라우드 동기화, Chrome 웹 스토어 전체 호환과 자동 업데이트 서버는 포함하지 않습니다. 앱의 업데이트 확인 메뉴는 버전·수동 업데이트 안내이며 최신 버전을 서버에서 조회하지 않습니다.
+배포 안내에는 실제 지원 범위를 포함하세요. 확장 프로그램은 압축 해제 폴더를 수동으로 불러오는 일부 API 지원이며 폴더·ZIP에서 설치한 확장을 재시작 후 복원하며 사용 켜기·끄기와 제거를 지원합니다. Discord Custom RPC 호환 연결은 사용자가 승인한 스페이스별로 복원하며, 별도의 로컬 RPC 앱과 Discord 데스크톱 앱이 필요합니다. Arc Max 등 AI 기능, Arc 계정, 클라우드 동기화, Chrome 웹 스토어 전체 호환과 자동 업데이트 서버는 포함하지 않습니다. 앱의 업데이트 확인 메뉴는 버전·수동 업데이트 안내이며 최신 버전을 서버에서 조회하지 않습니다.
 
 ## 설치 파일 만들기
 
@@ -29,7 +29,7 @@ npm run dist
 
 결과는 소스 폴더 옆의 `Orbit-release` 폴더에 생성됩니다. 설치 프로그램 이름에는 `package.json`의 버전이 들어갑니다. `npm run dist -- --check`는 빌드 설정만 검증합니다. `npm run dist -- --dir`는 설치 파일 없이 `win-unpacked` 앱을 만들어 검증할 때 사용합니다.
 
-최종 배포 전에는 `npm run test:smoke`, `npm run test:motion`, `npm run test:features`, `npm run test:release`, `npm run test:installer`로 실제 브라우저 기능과 생성된 설치 파일을 검증합니다. 설치·제거 검사는 Orbit이 설치되지 않은 별도 Windows 계정에서 실행합니다. 실행 검증은 별도 테스트 프로필을 사용합니다. 특히 새 창·시크릿 세션, 실제 사이트 아이콘, 탭 복원·가져오기, 다운로드·PIP, 카드 저장과 기존 프로필의 업그레이드를 확인하세요. 검증 결과는 사용한 버전과 빌드에 맞춰 기록하고 이전 버전의 통과 수치를 새 빌드의 결과로 표기하지 마세요.
+최종 배포 전에는 `npm run test:smoke`, `npm run test:motion`, `npm run test:features`, `npm run test:release`, `npm run test:installer`로 실제 브라우저 기능과 생성된 설치 파일을 검증합니다. 설치·제거 검사는 Yuwol이 설치되지 않은 별도 Windows 계정에서 실행합니다. 실행 검증은 별도 테스트 프로필을 사용합니다. 특히 새 창·시크릿 세션, 실제 사이트 아이콘, 탭 복원·가져오기, 다운로드·PIP, 카드 저장과 기존 프로필의 업그레이드를 확인하세요. 검증 결과는 사용한 버전과 빌드에 맞춰 기록하고 이전 버전의 통과 수치를 새 빌드의 결과로 표기하지 마세요.
 
 `SHA256SUMS.txt`에는 이번 빌드에서 생성한 설치 파일의 SHA-256 값이 기록됩니다. 수신자는 `Get-FileHash -Algorithm SHA256 <설치파일>` 결과를 이 값과 비교할 수 있습니다. 체크섬은 파일 변조·전송 오류를 확인하는 자료이며, 게시자의 신원을 증명하는 전자 서명을 대신하지 않습니다.
 
@@ -52,3 +52,7 @@ GitHub에서는 같은 이름의 Actions secrets를 등록하면 서명된 설�
 배포 앱은 ASAR 패키지와 내장 무결성 검증을 사용합니다. Node 실행 모드, `NODE_OPTIONS` 및 Node 검사기 인자를 끄고 쿠키 암호화를 켭니다. 이 보호는 개발용 Electron 실행과 별개이며, 패키지된 앱에서는 검사기에 의존하는 자동화 도구를 사용할 수 없습니다. 새 Electron 버전으로 바꿀 때 설치·실행·제거, 웹 탐색, 다운로드, PIP와 데이터 보존을 다시 확인해야 합니다.
 
 구성 기준은 고정된 electron-builder 26.15.3의 로컬 설정 스키마입니다. 참고 문서: [Inno Setup 문서](https://jrsoftware.org/ishelp/), [Windows 서명](https://www.electron.build/v26/docs/features/code-signing/), [Electron fuses](https://www.electronjs.org/docs/latest/tutorial/fuses), [Windows 기본 프로그램 등록](https://learn.microsoft.com/en-us/windows/win32/shell/default-programs).
+
+## Orbit에서 Yuwol로 업데이트
+
+Windows AppId, URL·문서 ProgID와 Android applicationId는 기존 값을 유지합니다. Windows 프로필도 `%APPDATA%/Orbit`를 계속 사용하므로 이름 변경만으로 쿠키와 탭을 새로 만들지 않습니다. Windows 설치 프로그램은 이전 Inno Setup 설치 디렉터리를 이어 쓰고, 확인된 같은 경로의 Orbit 실행 파일과 바로가기만 정리합니다. 업데이트 전에 기존 Orbit 창을 닫으세요.

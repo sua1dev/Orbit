@@ -60,7 +60,7 @@ async function run() {
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1040, 600));
   await ui.emulateMedia({ reducedMotion: 'reduce' });
   await ui.locator('.start-bar').getByRole('button', { name: '꾸미기', exact: true }).click();
-  const appearanceDialog = ui.getByRole('dialog', { name: 'Orbit 꾸미기' });
+  const appearanceDialog = ui.getByRole('dialog', { name: 'Yuwol 꾸미기' });
   await appearanceDialog.waitFor();
   await appearanceDialog.evaluate(node => Promise.allSettled(node.getAnimations().map(animation => animation.finished)));
   const frame = await appearanceDialog.boundingBox();
@@ -74,7 +74,7 @@ async function run() {
   assert.equal(await results.evaluate(node => node.scrollTop), 0);
   assert.deepEqual(await appearanceDialog.boundingBox(), frame);
   await ui.keyboard.press('Escape');
-  await ui.getByRole('dialog', { name: 'Orbit 꾸미기' }).waitFor({ state: 'detached' });
+  await ui.getByRole('dialog', { name: 'Yuwol 꾸미기' }).waitFor({ state: 'detached' });
   await action('navigate', { input: 'orbit://settings' });
   const settings=ui.locator('.settings-dialog');
   await settings.waitFor();
@@ -131,7 +131,7 @@ async function run() {
   await assert.rejects(action('importAppearance'), /Orbit 꾸미기 파일/);
   assert.deepEqual((await state()).appearance, saved);
   await ui.keyboard.press('Escape');
-  await ui.getByRole('dialog', { name: 'Orbit 꾸미기' }).waitFor({ state: 'detached' });
+  await ui.getByRole('dialog', { name: 'Yuwol 꾸미기' }).waitFor({ state: 'detached' });
   const resize = ui.getByRole('separator', { name: '세로 탭 너비 조절' });
   await resize.press('ArrowLeft');
   await ui.waitForFunction(() => state.appearance.sidebarWidth === 268);
@@ -180,7 +180,7 @@ async function run() {
 
   await ui.locator('#moreButton').click();
   await ui.locator('.app-menu [data-action="card"]').click();
-  const card = ui.getByRole('dialog', { name: '내 Orbit 카드' });
+  const card = ui.getByRole('dialog', { name: '내 Yuwol 카드' });
   const canvas = card.locator('#orbitCardCanvas');
   const color = () => canvas.evaluate(node => [...node.getContext('2d').getImageData(110, 135, 1, 1).data]);
   const initialColor = await color();

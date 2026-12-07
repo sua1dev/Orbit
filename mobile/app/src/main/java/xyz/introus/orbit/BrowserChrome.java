@@ -600,7 +600,7 @@ final class BrowserChrome {
             labels.setPadding(dp(12), dp(10), dp(12), dp(11));
             if (list) labels.setPadding(dp(12), dp(10), dp(53), dp(11));
             labels.addView(oneLine(tab.label(), 15, ink, true));
-            String detail = tab.url == null ? "Orbit 시작 페이지" : WebAddress.displayHost(tab.url);
+            String detail = tab.url == null ? "Yuwol 시작 페이지" : WebAddress.displayHost(tab.url);
             if (!tab.space.equals(activity.store.active.space)) detail += " · " + activity.store.space(tab.space).name;
             addTop(labels, oneLine(detail, 12, muted, false), 4);
             open.addView(labels);
@@ -843,14 +843,14 @@ final class BrowserChrome {
         }), 10);
         if (space != null && !TabStore.DEFAULT.equals(space.id)) sheet.addView(option(Kind.CLOSE, "스페이스 삭제", () -> {
             LinearLayout confirmation = openPanel("space-delete", "스페이스 삭제");
-            addTop(confirmation, text(space.name + "의 탭과 기록을 지웁니다. WebView 저장소는 Orbit을 다시 열 때 정리됩니다.",
+            addTop(confirmation, text(space.name + "의 탭과 기록을 지웁니다. WebView 저장소는 Yuwol을 다시 열 때 정리됩니다.",
                     14, muted, false), 4);
             addTop(confirmation, action("스페이스 삭제", accent, onAccent, () -> activity.deleteSpace(space)), 12);
         }));
     }
 
     private void showMenu() {
-        LinearLayout sheet = openPanel("menu", "Orbit");
+        LinearLayout sheet = openPanel("menu", "Yuwol");
         TabStore.Tab tab = activity.store.active;
         BrowserPage page = activity.activePage();
         if (tab.url != null) {
@@ -1058,17 +1058,17 @@ final class BrowserChrome {
     void findActive() { if (activity.activePage() != null) showFind(activity.activePage()); }
 
     void showProfileCard() {
-        LinearLayout sheet = openPanel("profile", "내 Orbit 카드");
+        LinearLayout sheet = openPanel("profile", "내 Yuwol 카드");
         EditText name = edit("표시 이름", false);
         EditText tagline = edit("한 줄 소개", false);
-        name.setText(activity.preferences.getString("cardName", "Orbit"));
+        name.setText(activity.preferences.getString("cardName", "Yuwol"));
         tagline.setText(activity.preferences.getString("cardTagline", ""));
         OrbitCard preview = new OrbitCard(this);
         sheet.addView(preview, new LinearLayout.LayoutParams(MATCH_PARENT, dp(174)));
         addTop(sheet, name, 10);
         addTop(sheet, tagline, 8);
         Runnable redraw = () -> {
-            preview.name = TabStore.label(name.getText().toString(), "Orbit", 36);
+            preview.name = TabStore.label(name.getText().toString(), "Yuwol", 36);
             preview.tagline = TabStore.label(tagline.getText().toString(), "", 72);
             preview.invalidate();
         };
@@ -1082,7 +1082,7 @@ final class BrowserChrome {
     }
 
     void showHelp() {
-        LinearLayout sheet = openPanel("help", "Orbit 사용하기");
+        LinearLayout sheet = openPanel("help", "Yuwol 사용하기");
         for (String hint : new String[]{"주소창을 누르면 검색어나 웹 주소를 입력할 수 있어요.",
                 "탭 버튼을 길게 누르면 새 탭이 열려요.",
                 "주소창을 좌우로 밀어 탭을 전환해요.",

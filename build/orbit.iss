@@ -2,7 +2,7 @@
   #error "Run npm run dist to supply the Orbit version and staged application."
 #endif
 
-#define OrbitExe "Orbit.exe"
+#define OrbitExe "Yuwol.exe"
 #define Capabilities "Software\Clients\StartMenuInternet\Orbit\Capabilities"
 #define LegacyId "0d2ecc69-c300-5f71-b2dc-81426526d0db"
 #define LegacyInstallKey "Software\" + LegacyId
@@ -10,17 +10,17 @@
 
 [Setup]
 AppId=com.orbitbrowser.desktop
-AppName=Orbit
+AppName=Yuwol
 AppVersion={#OrbitVersion}
 AppPublisher=Yuwol
 DefaultDirName={code:DefaultOrbitDir}
-DefaultGroupName=Orbit
+DefaultGroupName=Yuwol
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputBaseFilename=Orbit-Setup-{#OrbitVersion}-x64
+OutputBaseFilename=Yuwol-Setup-{#OrbitVersion}-x64
 SetupIconFile=..\renderer\orbit.ico
 UninstallDisplayIcon={app}\{#OrbitExe}
 Compression=lzma2/fast
@@ -42,19 +42,19 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#OrbitPayload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{userprograms}\Orbit"; Filename: "{app}\{#OrbitExe}"; WorkingDir: "{app}"; AppUserModelID: "com.orbitbrowser.desktop"
-Name: "{userdesktop}\Orbit"; Filename: "{app}\{#OrbitExe}"; WorkingDir: "{app}"; AppUserModelID: "com.orbitbrowser.desktop"; Tasks: desktopicon
+Name: "{userprograms}\Yuwol"; Filename: "{app}\{#OrbitExe}"; WorkingDir: "{app}"; AppUserModelID: "com.orbitbrowser.desktop"
+Name: "{userdesktop}\Yuwol"; Filename: "{app}\{#OrbitExe}"; WorkingDir: "{app}"; AppUserModelID: "com.orbitbrowser.desktop"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\OrbitBrowserURL"; ValueType: string; ValueData: "Orbit URL"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\OrbitBrowserURL"; ValueType: string; ValueData: "Yuwol URL"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\OrbitBrowserURL"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\OrbitBrowserURL\DefaultIcon"; ValueType: string; ValueData: """{app}\{#OrbitExe}"",0"
 Root: HKCU; Subkey: "Software\Classes\OrbitBrowserURL\shell\open\command"; ValueType: string; ValueData: """{app}\{#OrbitExe}"" ""%1"""
-Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Orbit"; ValueType: string; ValueData: "Orbit"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Orbit"; ValueType: string; ValueData: "Yuwol"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Orbit\DefaultIcon"; ValueType: string; ValueData: """{app}\{#OrbitExe}"",0"
 Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Orbit\shell\open\command"; ValueType: string; ValueData: """{app}\{#OrbitExe}"""
-Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Orbit"
-Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Orbit browser for web links and local documents."
+Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Yuwol"
+Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Yuwol browser for web links and local documents."
 Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\{#OrbitExe}"",0"
 Root: HKCU; Subkey: "{#Capabilities}\Startmenu"; ValueType: string; ValueName: "StartMenuInternet"; ValueData: "Orbit"
 Root: HKCU; Subkey: "{#Capabilities}\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "OrbitBrowserURL"
@@ -63,9 +63,12 @@ Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueN
 #include OrbitAssociations
 
 [Run]
-Filename: "{app}\{#OrbitExe}"; Description: "{cm:LaunchProgram,Orbit}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#OrbitExe}"; Description: "{cm:LaunchProgram,Yuwol}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+var
+  PreviousOrbitDir: String;
+
 function LegacyOrbitDir: String;
 var
   Directory, Command: String;
@@ -82,16 +85,56 @@ function DefaultOrbitDir(Param: String): String;
 begin
   Result := LegacyOrbitDir;
   if Result = '' then
-    Result := ExpandConstant('{localappdata}\Programs\Orbit');
+    Result := ExpandConstant('{localappdata}\Programs\Yuwol');
+end;
+
+// Keep the established AppId and association keys. Only display names and the
+// executable change, so an upgrade retains installation and profile identity.
+function InitializeSetup: Boolean;
+var
+  Directory, DisplayName: String;
+begin
+  PreviousOrbitDir := LegacyOrbitDir;
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\com.orbitbrowser.desktop_is1', 'InstallLocation', Directory) and
+     RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\com.orbitbrowser.desktop_is1', 'DisplayName', DisplayName) and
+     (Pos('Orbit', DisplayName) = 1) and
+     FileExists(AddBackslash(Directory) + 'Orbit.exe') then
+    PreviousOrbitDir := RemoveBackslashUnlessRoot(Directory);
+  Result := True;
+end;
+
+procedure RetireOwnedShortcut(Path, OldTarget: String);
+var
+  Wsh, Shortcut: Variant;
+begin
+  if not FileExists(Path) then exit;
+  try
+    Wsh := CreateOleObject('WScript.Shell');
+    Shortcut := Wsh.CreateShortcut(Path);
+    if CompareText(Shortcut.TargetPath, OldTarget) = 0 then
+      DeleteFile(Path);
+  except
+    // Leave a shortcut untouched if its ownership cannot be established.
+    Log('Could not inspect previous Orbit shortcut: ' + Path);
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  LegacyDir: String;
+  LegacyDir, OldTarget: String;
 begin
   if CurStep = ssPostInstall then
   begin
+    // Capture legacy ownership before retiring its executable below.
     LegacyDir := LegacyOrbitDir;
+    if (PreviousOrbitDir <> '') and
+       (CompareText(PreviousOrbitDir, RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0) then
+    begin
+      OldTarget := AddBackslash(PreviousOrbitDir) + 'Orbit.exe';
+      RetireOwnedShortcut(ExpandConstant('{userprograms}\Orbit.lnk'), OldTarget);
+      RetireOwnedShortcut(ExpandConstant('{userdesktop}\Orbit.lnk'), OldTarget);
+      DeleteFile(OldTarget);
+    end;
     if (LegacyDir <> '') and
        (CompareText(LegacyDir, RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0) then
     begin

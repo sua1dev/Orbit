@@ -10,9 +10,9 @@ test('legacy labels migrate without deleting space IDs, tabs or custom names',()
   assert.equal(sanitizeState({...source,spaces:[{id:'personal',name:'내 취향'}]}).spaces[0].name,'내 취향');
 });
 test('automatic names select the first free orbit number',()=>{for(const names of [[],['시작의 궤도'],['궤도 - 1'],['궤도 - 1','궤도 - 3']]){const spaces=names.map(name=>({name}));assert.equal(nextSpaceName(spaces),brand.nextName(spaces));}assert.equal(nextSpaceName([{name:'궤도 - 1'},{name:'궤도 - 3'}]),'궤도 - 2');});
-test('Orbit geometry stays fixed while theme colours change safely',()=>{
+test('Yuwol geometry stays fixed while theme colours change safely',()=>{
   const green=brand.logo('#c8d8cb'),pink=brand.logo('#e1cdd6'),blue=brand.logo('#bfcde1');assert.notEqual(green,pink);assert.notEqual(pink,blue);
-  for(const value of [green,pink,blue,brand.logo('#000000'),brand.logo('#ffffff')]) {const svg=decodeURIComponent(value.split(',')[1]);assert.ok(svg.includes('M168.7 69.1a72 72'));assert.doesNotMatch(svg,/script|href|NaN|undefined/);}
+  for(const value of [green,pink,blue,brand.logo('#000000'),brand.logo('#ffffff')]) {const svg=decodeURIComponent(value.split(',')[1]);assert.ok(svg.includes('M181 37C133 21 82 42'));assert.doesNotMatch(svg,/script|href|NaN|undefined/);}
   assert.equal(brand.logo('<script>'),green);
 });
 test('only initial empty popup documents and web addresses are allowed',()=>{assert.equal(popupTarget(''),'about:blank');assert.equal(popupTarget('about:blank'),'about:blank');assert.equal(popupTarget('https://accounts.google.com/'),'https://accounts.google.com/');for(const url of ['file:///C:/Windows','javascript:alert(1)','data:text/html,hi','about:config','about:blank#unsafe','https://user:secret@example.org/'])assert.equal(popupTarget(url),null,url);});

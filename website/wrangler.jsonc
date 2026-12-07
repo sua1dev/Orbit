@@ -4,7 +4,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
-    { "pattern": "orbit.intro-us.xyz", "custom_domain": true }
+    { "pattern": "orbit.intro-us.xyz", "custom_domain": true },
+    { "pattern": "yuwol.intro-us.xyz", "custom_domain": true }
   ],
   "assets": {
     "directory": "./dist"

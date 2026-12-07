@@ -217,7 +217,7 @@ async function closeApp() {
       assert.equal(after.activeTabId, before.activeTabId);
       assert.deepEqual(after.tabs.map(t => ({ id: t.id, url: t.url, pinned: t.pinned })), before.tabs.map(t => ({ id: t.id, url: t.url, pinned: t.pinned })));
       assert.ok(await guest(`${baseURL}/draft-window`));
-      assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1);
+      await eventually(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), count => count === 1, 'cancelled close dialog dismissed');
     });
 
     await check('Accepting window close exits and a fresh launch restores the tab list', async () => {

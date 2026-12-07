@@ -299,7 +299,7 @@ function assertNoPrivateMarkers(files) {
         globalThis.__orbitFeatureFindEvents = [];
         webContents.fromId(id).on('found-in-page', (_event, result) => globalThis.__orbitFeatureFindEvents.push(result));
       }, mainWC);
-      await ui.locator('#homeButton').click();
+      await ui.locator('#homeButton:visible, #moreButton:visible').first().click();
       await ui.locator('.app-menu [data-action="find"]').click();
       await ui.locator('#findInput').waitFor({ state: 'visible' });
       await ui.locator('#findInput').fill('orbitword');
@@ -404,13 +404,14 @@ function assertNoPrivateMarkers(files) {
     });
 
     await check('The app menu exposes vector controls and draws a real personalized card', async () => {
-      await ui.locator('#homeButton').click();
+      await ui.locator('#homeButton:visible, #moreButton:visible').first().click();
       const menu = ui.locator('.app-menu');
       await menu.waitFor({ state: 'visible' });
       const items = await menu.locator('[role="menuitem"]').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent.trim(), svg: Boolean(node.querySelector('svg')) })));
       assert.ok(items.length >= 10);
       assert.ok(items.every(item => item.svg), JSON.stringify(items));
       await capture(previewPaths.menu);
+      await menu.locator('[data-action="help-menu"]').click();
       await menu.locator('[data-action="card"]').click();
       const card = ui.locator('.card-dialog');
       await card.waitFor({ state: 'visible' });

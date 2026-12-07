@@ -101,3 +101,9 @@
 .card-actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 0; }
 .card-actions :is(.primary-button, .secondary-button) { flex: 1 1 auto; width: auto; min-height: 38px; justify-content: center; }
 .card-controls .settings-description { margin: 4px 0 0; }
+.extension-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
+.extension-row { min-height: 80px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; gap: 12px; }
+.extension-row .library-copy { flex: 1; min-width: 0; }
+.extension-row .library-copy small { white-space: normal; line-height: 1.6; }
+.extension-row.extension-disabled .extension-mark { opacity: .45; }
+.extension-row .toggle { flex-shrink: 0; }

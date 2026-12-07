@@ -35,7 +35,7 @@ public final class PrivateCleanupReceiver extends BroadcastReceiver {
             } finally {
                 result.finish();
             }
-        }, "Orbit private cleanup").start();
+        }, "Yuwol private cleanup").start();
     }
 
     static RandomAccessFile lockFile(Context context) throws IOException {

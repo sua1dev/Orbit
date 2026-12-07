@@ -102,7 +102,7 @@ final class BrowserSettings {
         toggle("미니 플레이어 표시", "showPipTool", true);
         toggle("전체 화면 영상을 미니 플레이어로 이어 보기", "autoPip", true);
         heading("Android");
-        entry("기본 브라우저로 설정", "Android에서 Orbit으로 웹 링크를 열도록 선택합니다.", activity::requestDefaultBrowser);
+        entry("기본 브라우저로 설정", "Android에서 Yuwol으로 웹 링크를 열도록 선택합니다.", activity::requestDefaultBrowser);
         entry("다운로드", "Android 다운로드 목록을 엽니다.", activity::downloads);
     }
 
@@ -130,8 +130,8 @@ final class BrowserSettings {
         option("바로가기 크기", "dialSize", "medium", new String[]{"small", "medium", "large"}, new String[]{"작게", "보통", "크게"});
         toggle("최근 방문 표시", "showDashboard", true);
         heading("꾸미기 파일");
-        entry("꾸미기 설정 내보내기", "Orbit 꾸미기 JSON 파일로 저장합니다.", activity.files::exportAppearance);
-        entry("꾸미기 설정 가져오기", "Windows 또는 Android Orbit에서 저장한 파일을 엽니다.", activity.files::importAppearance);
+        entry("꾸미기 설정 내보내기", "Yuwol 꾸미기 JSON 파일로 저장합니다.", activity.files::exportAppearance);
+        entry("꾸미기 설정 가져오기", "Windows 또는 Android Yuwol에서 저장한 파일을 엽니다.", activity.files::importAppearance);
     }
 
     private void search() {
@@ -170,7 +170,7 @@ final class BrowserSettings {
     }
 
     private void about() {
-        heading("Orbit Mobile " + BuildConfig.VERSION_NAME);
+        heading("Yuwol Mobile " + BuildConfig.VERSION_NAME);
         detail("悠月 · 유월 · Yuwol이 개인으로 제작하는 브라우저입니다.");
         LinearLayout signatures = chrome.column();
         signatures.setPadding(chrome.dp(12), chrome.dp(10), chrome.dp(12), chrome.dp(10));
@@ -178,8 +178,8 @@ final class BrowserSettings {
         signature(signatures, "brand/yuwol-lavender.png", "Yuwol 라벤더 별빛 사인");
         signature(signatures, "brand/yuwol-crescent.png", "유월 파스텔 초승달 사인");
         chrome.addTop(body, signatures, 8);
-        entry("내 Orbit 카드", "이름과 한 줄 소개를 꾸미고 PNG로 저장합니다.", chrome::showProfileCard);
-        entry("Orbit 홈페이지", "소개 사이트와 출시 정보를 엽니다.", () -> activity.open("https://orbit.intro-us.xyz/", true));
+        entry("내 Yuwol 카드", "이름과 한 줄 소개를 꾸미고 PNG로 저장합니다.", chrome::showProfileCard);
+        entry("Yuwol 홈페이지", "소개 사이트와 출시 정보를 엽니다.", () -> activity.open("https://orbit.intro-us.xyz/", true));
         entry("도움말", "모바일 조작 방법을 확인합니다.", chrome::showHelp);
         heading("저장과 날씨");
         detail("일반 탭, 설정과 로그인 데이터는 이 기기에 저장됩니다. 서울 날씨 사용 시 Open-Meteo에 고정 서울 좌표를 요청합니다.");

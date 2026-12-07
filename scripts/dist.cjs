@@ -49,7 +49,7 @@ async function compileInstaller(compiler, payloadDir, outDir) {
   const result = spawnSync(compiler, args, { stdio: 'inherit', windowsHide: true });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`Inno Setup exited with status ${result.status}`);
-  const installer = path.join(outDir, `Orbit-Setup-${version}-x64.exe`);
+  const installer = path.join(outDir, `Yuwol-Setup-${version}-x64.exe`);
   if (!(await fs.stat(installer)).size) throw new Error('The installer build did not produce an Orbit Setup executable.');
   return installer;
 }

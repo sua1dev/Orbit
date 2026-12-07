@@ -15,11 +15,11 @@ const { fileTypes } = require('../lib/local-document.cjs');
 const projectDir = path.resolve(__dirname, '..');
 const workspace = path.resolve(projectDir, '..', '..');
 const version = JSON.parse(fs.readFileSync(path.join(projectDir, 'package.json'), 'utf8')).version;
-const installer = path.resolve(projectDir, '..', 'Orbit-release', `Orbit-Setup-${version}-x64.exe`);
+const installer = path.resolve(projectDir, '..', 'Orbit-release', `Yuwol-Setup-${version}-x64.exe`);
 const legacyExe = path.resolve(projectDir, '..', 'Orbit-portable', 'Orbit-win32-x64', 'Orbit.exe');
 const runDir = path.join(workspace, 'work', `installer-${Date.now()}`);
 const installDir = path.join(runDir, 'app');
-const installedExe = path.join(installDir, 'Orbit.exe');
+const installedExe = path.join(installDir, 'Yuwol.exe');
 const profileDir = path.join(runDir, 'profile');
 const stateFile = path.join(profileDir, 'orbit-state.json');
 const results = [];
@@ -114,7 +114,7 @@ function assertDefaultUnchanged(snapshot) {
   assert.ok(same, 'The HTTP/HTTPS UserChoice values changed during the installer lifecycle');
 }
 async function orbitProcesses() {
-  const value = await powershell(`@(Get-CimInstance Win32_Process -Filter "Name = 'Orbit.exe'"|ForEach-Object {@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;executable=$_.ExecutablePath;isMain=($_.CommandLine -notmatch '(?:^|\\s)--type(?:=|\\s)')}})|ConvertTo-Json -Depth 3 -Compress`);
+  const value = await powershell(`@(Get-CimInstance Win32_Process -Filter "Name = 'Orbit.exe' OR Name = 'Yuwol.exe'"|ForEach-Object {@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;executable=$_.ExecutablePath;isMain=($_.CommandLine -notmatch '(?:^|\\s)--type(?:=|\\s)')}})|ConvertTo-Json -Depth 3 -Compress`);
   return value ? Array.isArray(value) ? value : [value] : [];
 }
 function sameExecutable(a, b) { return typeof a === 'string' && path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase(); }
@@ -122,7 +122,7 @@ async function ownProcesses(executable = installedExe) { return (await orbitProc
 async function closeMainWindow(executable = installedExe) {
   const output = await powershell(`
     $target=${psQuote(executable)};
-    $windows=@(Get-CimInstance Win32_Process -Filter "Name = 'Orbit.exe'"|Where-Object {$_.ExecutablePath -eq $target -and $_.CommandLine -notmatch '(?:^|\\s)--type(?:=|\\s)'}|ForEach-Object {
+    $windows=@(Get-CimInstance Win32_Process -Filter "Name = 'Orbit.exe' OR Name = 'Yuwol.exe'"|Where-Object {$_.ExecutablePath -eq $target -and $_.CommandLine -notmatch '(?:^|\\s)--type(?:=|\\s)'}|ForEach-Object {
       $p=Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue;
       if($p){try{if(!$p.HasExited){$p.Refresh();if($p.MainWindowHandle -ne 0){@{pid=$p.Id;sent=$p.CloseMainWindow()}}}}catch{if(!$p.HasExited){throw}}}
     });
@@ -193,7 +193,7 @@ async function uninstallOwnInstallation() {
       assert.ok(Object.values(baselineRegistry.documents).every(entry => entry.association === null && entry.command === null), 'Existing Orbit document registration found. Test aborted before install.');
       const desktop = await powershell(`[Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)|ConvertTo-Json -Compress`);
       assert.ok(typeof desktop === 'string' && path.isAbsolute(desktop), 'Windows did not provide an absolute current-user desktop directory');
-      desktopShortcut = path.join(desktop, 'Orbit.lnk');
+      desktopShortcut = path.join(desktop, 'Yuwol.lnk');
       assert.equal((await desktopShortcutSnapshot()).exists, false, 'An existing desktop Orbit.lnk was found. Test aborted before install to preserve it');
       evidence.desktopShortcut = desktopShortcut;
       evidence.defaultBrowser = { httpProgId: baselineRegistry.userChoice.http.progId, httpsProgId: baselineRegistry.userChoice.https.progId };

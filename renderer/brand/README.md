@@ -1,14 +1,12 @@
-# Orbit visual identity
+# Yuwol visual identity
 
-An original open-ribbon **O**: warm coral, periwinkle, and deep blue. The open seam suggests a browser that keeps moving. All artwork is original vector geometry; it does not reproduce Arc's A symbol or wordmark.
+Yuwol (유월) uses an original crescent and guiding spark. Lavender rises into blue while the mint spark suggests a point to discover. The symbol is original vector geometry and replaces the former Orbit ribbon mark.
 
-- `../orbit.svg`: application tile with a soft ivory/lilac background.
-- `orbit-mark.svg`: transparent symbol for chrome, cards, and small UI.
-- `orbit-mark-mono.svg`: single-color alternative for high-contrast placement.
+- `../orbit.svg`: midnight application tile; the compatibility filename is retained.
+- `orbit-mark.svg`: transparent crescent and spark for browser chrome and cards.
+- `orbit-mark-mono.svg`: single-color alternative.
 - `icon-16.png` through `icon-256.png`: Windows icon resolutions.
-- `../orbit.ico`: multiresolution Windows application icon.
-- `../icons.js`: original 24px UI icon family, no icon font or network dependency.
+- `../orbit.ico`: multiresolution Windows icon.
+- `../space-brand.js`: the same geometry recolored with each space's tint.
 
-Use equal width and height. Keep clear space of at least one fifth of the symbol's width. Use the icon tile for Windows shortcuts; use the transparent mark inside the app.
-
-The interface icons are original artwork distributed as part of Orbit. Site favicons belong to their respective owners and are loaded separately from actual website metadata.
+Keep equal width and height and clear space around the symbol. The creator signatures remain separate assets. Site logos belong to their respective owners.

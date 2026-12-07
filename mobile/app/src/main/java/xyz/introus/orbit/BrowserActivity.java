@@ -595,7 +595,7 @@ public class BrowserActivity extends ComponentActivity {
         if (roles == null || !roles.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
             toast("이 기기에서는 기본 브라우저 역할을 변경할 수 없어요.");
         } else if (roles.isRoleHeld(RoleManager.ROLE_BROWSER)) {
-            toast("Orbit이 기본 브라우저로 설정되어 있어요.");
+            toast("Yuwol이 기본 브라우저로 설정되어 있어요.");
         } else browserRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER));
     }
 
@@ -708,7 +708,7 @@ public class BrowserActivity extends ComponentActivity {
     }
 
     void copy(String address) {
-        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Orbit 링크", address));
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Yuwol 링크", address));
         toast("주소를 복사했어요.");
     }
 

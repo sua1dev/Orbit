@@ -9,5 +9,5 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
     </style>
-    <string name="app_name">Orbit</string>
+    <string name="app_name">Yuwol</string>
 </resources>

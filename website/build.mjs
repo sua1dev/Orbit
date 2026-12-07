@@ -5,7 +5,7 @@ const assets = relative('./dist/assets/');
 const { version } = JSON.parse(await readFile(relative('../package.json'), 'utf8'));
 const mobileGradle = await readFile(relative('../mobile/app/build.gradle'), 'utf8');
 const mobileVersion = /^\s*versionName '([\w.-]+)'\s*$/m.exec(mobileGradle)?.[1];
-if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) throw new Error('Invalid Orbit version');
+if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) throw new Error('Invalid Yuwol version');
 if (!mobileVersion) throw new Error('Missing Android version');
 
 await mkdir(assets, { recursive: true });
@@ -25,4 +25,4 @@ await Promise.all([
     return copyFile(relative('../renderer/wallpapers/' + file), new URL(file, assets));
   }),
 ]);
-console.log('Built the Orbit ' + version + ' website.');
+console.log('Built the Yuwol ' + version + ' website.');
